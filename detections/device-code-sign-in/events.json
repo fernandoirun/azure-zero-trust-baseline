@@ -1,0 +1,81 @@
+{
+  "table": "SigninLogs",
+  "events": [
+    {
+      "why": "Mia types a code from an email and hands over her session",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T10:14:00Z",
+        "UserId": "22222222-0000-4000-8000-000000000003",
+        "UserPrincipalName": "mia.costa@lumenelectrical.example",
+        "ResultType": "0",
+        "ResultDescription": "",
+        "IPAddress": "198.51.100.23",
+        "Location": "NL",
+        "AppDisplayName": "Microsoft Azure CLI",
+        "ResourceDisplayName": "Windows Azure Service Management API",
+        "ClientAppUsed": "Mobile Apps and Desktop clients",
+        "AuthenticationProtocol": "deviceCode",
+        "ConditionalAccessStatus": "notApplied",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000031"
+      }
+    },
+    {
+      "why": "Leo types one too, and the policy stops it",
+      "alert": "Medium",
+      "event": {
+        "TimeGenerated": "2026-12-24T10:20:00Z",
+        "UserId": "22222222-0000-4000-8000-000000000002",
+        "UserPrincipalName": "leo.vidal@lumenelectrical.example",
+        "ResultType": "53003",
+        "ResultDescription": "Access has been blocked by Conditional Access policies. The access policy does not allow token issuance.",
+        "IPAddress": "198.51.100.23",
+        "Location": "NL",
+        "AppDisplayName": "Microsoft Azure CLI",
+        "ResourceDisplayName": "Windows Azure Service Management API",
+        "ClientAppUsed": "Mobile Apps and Desktop clients",
+        "AuthenticationProtocol": "deviceCode",
+        "ConditionalAccessStatus": "failure",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000032"
+      }
+    },
+    {
+      "why": "Ana signs in to the same tool with her browser",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T08:15:00Z",
+        "UserId": "22222222-0000-4000-8000-000000000001",
+        "UserPrincipalName": "ana.ruiz@lumenelectrical.example",
+        "ResultType": "0",
+        "ResultDescription": "",
+        "IPAddress": "203.0.113.10",
+        "Location": "ES",
+        "AppDisplayName": "Microsoft Azure CLI",
+        "ResourceDisplayName": "Windows Azure Service Management API",
+        "ClientAppUsed": "Mobile Apps and Desktop clients",
+        "AuthenticationProtocol": "none",
+        "ConditionalAccessStatus": "success",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000033"
+      }
+    },
+    {
+      "why": "Another policy stops Leo, with no code involved",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T08:16:00Z",
+        "UserId": "22222222-0000-4000-8000-000000000002",
+        "UserPrincipalName": "leo.vidal@lumenelectrical.example",
+        "ResultType": "53003",
+        "ResultDescription": "Access has been blocked by Conditional Access policies. The access policy does not allow token issuance.",
+        "IPAddress": "203.0.113.10",
+        "Location": "ES",
+        "AppDisplayName": "Azure Portal",
+        "ResourceDisplayName": "Windows Azure Service Management API",
+        "ClientAppUsed": "Browser",
+        "AuthenticationProtocol": "none",
+        "ConditionalAccessStatus": "failure",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000034"
+      }
+    }
+  ]
+}

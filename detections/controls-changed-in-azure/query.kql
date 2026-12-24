@@ -1,0 +1,27 @@
+// What protects something here changes through a pipeline, or when a person applies 1-foundation. Anything else is worth a look.
+// A deletion raises an alert, whoever makes it: nobody cuts a wire without a second person knowing.
+let Controls = dynamic([
+    // who can do what
+    "Microsoft.Authorization/roleAssignments", "Microsoft.Authorization/roleDefinitions", "Microsoft.Authorization/policyAssignments",
+    "Microsoft.Authorization/policyExemptions", "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials",
+    // what gets out
+    "Microsoft.Network/azureFirewalls", "Microsoft.Network/firewallPolicies", "Microsoft.Network/firewallPolicies/ruleCollectionGroups",
+    "Microsoft.Network/networkSecurityGroups", "Microsoft.Network/networkSecurityGroups/securityRules",
+    "Microsoft.Network/routeTables", "Microsoft.Network/routeTables/routes",
+    "Microsoft.Network/virtualNetworks", "Microsoft.Network/virtualNetworks/subnets",
+    // who gets to the portal and to its data
+    "Microsoft.Web/sites", "Microsoft.Web/sites/config", "Microsoft.KeyVault/vaults", "Microsoft.Storage/storageAccounts",
+    // what we can see
+    "Microsoft.Insights/diagnosticSettings", "Microsoft.Insights/activityLogAlerts", "Microsoft.Insights/scheduledQueryRules",
+    "Microsoft.Insights/actionGroups", "Microsoft.OperationalInsights/workspaces", "Microsoft.SecurityInsights/alertRules",
+    "Microsoft.SecurityInsights/automationRules", "Microsoft.SecurityInsights/onboardingStates",
+    // all of it at once
+    "Microsoft.Resources/subscriptions/resourceGroups"]);
+AzureActivity
+| where ingestion_time() > ago(5m)
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| extend Control = extract("^(.+)/[^/]+$", 1, OperationNameValue), Verb = tolower(extract("/([^/]+)$", 1, OperationNameValue))
+| where Control in~ (Controls) and Verb in ("write", "delete")
+| where Verb == "delete" or tostring(Claims_d.appid) !in~ (dynamic(${pipeline_client_ids}))
+| extend AlertSeverity = iff(Verb == "delete" or Control has "Authorization", "High", "Medium")
+| project TimeGenerated, AlertSeverity, What = iff(Verb == "delete", "deleted", "changed by hand"), Control, Actor = Caller, ActorIp = CallerIpAddress, ResourceId = _ResourceId, CorrelationId

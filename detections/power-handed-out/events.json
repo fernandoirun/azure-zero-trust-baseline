@@ -1,0 +1,340 @@
+{
+  "table": "AuditLogs",
+  "events": [
+    {
+      "why": "A Global Administrator takes over every subscription",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:34:00Z",
+        "OperationName": "User has elevated their access to User Access Administrator for their Azure Resources",
+        "Category": "AzureRBACRoleManagementElevateAccess",
+        "LoggedByService": "Azure RBAC (Elevated Access)",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000020"
+      }
+    },
+    {
+      "why": "PIM is used to give a role with no end date",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:35:00Z",
+        "OperationName": "Add member to role in PIM completed (permanent)",
+        "Category": "RoleManagement",
+        "LoggedByService": "PIM",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "88888888-0000-4000-8000-000000000001",
+            "displayName": "Global Administrator",
+            "type": "Role",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000021"
+      }
+    },
+    {
+      "why": "The same, with an end date so that it looks tidy",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:36:00Z",
+        "OperationName": "Add eligible member to role in PIM completed (timebound)",
+        "Category": "RoleManagement",
+        "LoggedByService": "PIM",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "88888888-0000-4000-8000-000000000001",
+            "displayName": "Global Administrator",
+            "type": "Role",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000022"
+      }
+    },
+    {
+      "why": "Leo switches off the approval that PIM asks for",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:37:00Z",
+        "OperationName": "Update role setting in PIM",
+        "Category": "RoleManagement",
+        "LoggedByService": "PIM",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "88888888-0000-4000-8000-000000000001",
+            "displayName": "Global Administrator",
+            "type": "Role",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000023"
+      }
+    },
+    {
+      "why": "Leo gives an application permission over the directory",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:38:00Z",
+        "OperationName": "Add app role assignment to service principal",
+        "Category": "ApplicationManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "55555555-0000-4000-8000-0000000000b1",
+            "displayName": "Microsoft Graph",
+            "type": "Application",
+            "modifiedProperties": [
+              {
+                "displayName": "AppRole.Value",
+                "oldValue": null,
+                "newValue": "\"RoleManagement.ReadWrite.Directory\""
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000024"
+      }
+    },
+    {
+      "why": "Leo adds a password to a pipeline that had none",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:39:00Z",
+        "OperationName": "Update application \u2013 Certificates and secrets management ",
+        "Category": "ApplicationManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "55555555-0000-4000-8000-0000000000b1",
+            "displayName": "github-lumen-security",
+            "type": "Application",
+            "modifiedProperties": [
+              {
+                "displayName": "KeyDescription",
+                "oldValue": "[]",
+                "newValue": "[\"[KeyIdentifier=77777777-0000-4000-8000-0000000000aa,KeyType=Password,KeyUsage=Verify,DisplayName=temp]\"]"
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000025"
+      }
+    },
+    {
+      "why": "Leo adds a password to the pipeline's account instead",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:39:15Z",
+        "OperationName": "Add service principal credentials",
+        "Category": "ApplicationManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "55555555-0000-4000-8000-0000000000b1",
+            "displayName": "github-lumen-security",
+            "type": "Application",
+            "modifiedProperties": [
+              {
+                "displayName": "KeyDescription",
+                "oldValue": "[]",
+                "newValue": "[\"[KeyIdentifier=77777777-0000-4000-8000-0000000000ab,KeyType=Password,KeyUsage=Verify,DisplayName=temp]\"]"
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000026"
+      }
+    },
+    {
+      "why": "Leo makes the pipeline trust another repository",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:39:30Z",
+        "OperationName": "Update application",
+        "Category": "ApplicationManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "55555555-0000-4000-8000-0000000000b1",
+            "displayName": "github-lumen-security",
+            "type": "Application",
+            "modifiedProperties": [
+              {
+                "displayName": "FederatedIdentityCredentials",
+                "oldValue": "[]",
+                "newValue": "[{\"Name\":\"ci\",\"Issuer\":\"https://token.actions.githubusercontent.com\",\"Subject\":\"repo:leo/copy:ref:refs/heads/main\"}]"
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000027"
+      }
+    },
+    {
+      "why": "Ana's activation, which ends in an hour",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T08:29:00Z",
+        "OperationName": "Add member to role completed (PIM activation)",
+        "Category": "RoleManagement",
+        "LoggedByService": "PIM",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000001",
+            "displayName": null,
+            "userPrincipalName": "ana.ruiz@lumenelectrical.example",
+            "ipAddress": "203.0.113.10",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "88888888-0000-4000-8000-000000000001",
+            "displayName": "Global Administrator",
+            "type": "Role",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000028"
+      }
+    },
+    {
+      "why": "Ana changes the logo of an application",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T08:45:00Z",
+        "OperationName": "Update application",
+        "Category": "ApplicationManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000001",
+            "displayName": null,
+            "userPrincipalName": "ana.ruiz@lumenelectrical.example",
+            "ipAddress": "203.0.113.10",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "55555555-0000-4000-8000-0000000000b1",
+            "displayName": "Portal (lumen)",
+            "type": "Application",
+            "modifiedProperties": [
+              {
+                "displayName": "MainLogo",
+                "oldValue": null,
+                "newValue": "\"logo.png\""
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000029"
+      }
+    },
+    {
+      "why": "Ana gives that control back",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T08:50:00Z",
+        "OperationName": "The role assignment of User Access Administrator has been removed from the user",
+        "Category": "AzureRBACRoleManagementElevateAccess",
+        "LoggedByService": "Azure RBAC (Elevated Access)",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000001",
+            "displayName": null,
+            "userPrincipalName": "ana.ruiz@lumenelectrical.example",
+            "ipAddress": "203.0.113.10",
+            "roles": []
+          }
+        },
+        "TargetResources": [],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000030"
+      }
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "table": "AzureActivity",
+  "events": [
+    {
+      "why": "Leo opens the network from the portal",
+      "alert": "Medium",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:40:00Z",
+        "OperationNameValue": "MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/SECURITYRULES/WRITE",
+        "ActivityStatusValue": "Success",
+        "CategoryValue": "Administrative",
+        "Caller": "leo.vidal@lumenelectrical.example",
+        "CallerIpAddress": "198.51.100.23",
+        "Claims_d": {
+          "appid": "c44b4083-3bb0-49c1-b47d-974e53cbdf3c",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/resourcegroups/rg-lumen-portal/providers/microsoft.network/networksecuritygroups/nsg-app/securityrules/deny-all-out",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000035"
+      }
+    },
+    {
+      "why": "Leo switches off the portal's sign-in",
+      "alert": "Medium",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:41:00Z",
+        "OperationNameValue": "MICROSOFT.WEB/SITES/CONFIG/WRITE",
+        "ActivityStatusValue": "Success",
+        "CategoryValue": "Administrative",
+        "Caller": "leo.vidal@lumenelectrical.example",
+        "CallerIpAddress": "198.51.100.23",
+        "Claims_d": {
+          "appid": "c44b4083-3bb0-49c1-b47d-974e53cbdf3c",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/resourcegroups/rg-lumen-portal/providers/microsoft.web/sites/app-lumen-portal/config/authsettingsv2",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000036"
+      }
+    },
+    {
+      "why": "Leo gives a role by hand",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:42:00Z",
+        "OperationNameValue": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE",
+        "ActivityStatusValue": "Success",
+        "CategoryValue": "Administrative",
+        "Caller": "leo.vidal@lumenelectrical.example",
+        "CallerIpAddress": "198.51.100.23",
+        "Claims_d": {
+          "appid": "c44b4083-3bb0-49c1-b47d-974e53cbdf3c",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/resourcegroups/rg-lumen-portal/providers/microsoft.authorization/roleassignments/88888888-0000-4000-8000-000000000009",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000037"
+      }
+    },
+    {
+      "why": "The portal's own pipeline deletes a log export",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:43:00Z",
+        "OperationNameValue": "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE",
+        "ActivityStatusValue": "Success",
+        "CategoryValue": "Administrative",
+        "Caller": "55555555-0000-4000-8000-000000000002",
+        "CallerIpAddress": "192.0.2.44",
+        "Claims_d": {
+          "appid": "55555555-0000-4000-8000-0000000000a2",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/resourcegroups/rg-lumen-portal/providers/microsoft.keyvault/vaults/kv-lumen/providers/microsoft.insights/diagnosticsettings/to-sentinel",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000038"
+      }
+    },
+    {
+      "why": "Leo removes a guardrail",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:44:00Z",
+        "OperationNameValue": "MICROSOFT.AUTHORIZATION/POLICYASSIGNMENTS/DELETE",
+        "ActivityStatusValue": "Success",
+        "CategoryValue": "Administrative",
+        "Caller": "leo.vidal@lumenelectrical.example",
+        "CallerIpAddress": "198.51.100.23",
+        "Claims_d": {
+          "appid": "c44b4083-3bb0-49c1-b47d-974e53cbdf3c",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/providers/microsoft.authorization/policyassignments/storage-no-keys",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000039"
+      }
+    },
+    {
+      "why": "Leo tells Sentinel to close every incident by itself",
+      "alert": "Medium",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:45:00Z",
+        "OperationNameValue": "MICROSOFT.SECURITYINSIGHTS/AUTOMATIONRULES/WRITE",
+        "ActivityStatusValue": "Success",
+        "CategoryValue": "Administrative",
+        "Caller": "leo.vidal@lumenelectrical.example",
+        "CallerIpAddress": "198.51.100.23",
+        "Claims_d": {
+          "appid": "c44b4083-3bb0-49c1-b47d-974e53cbdf3c",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/resourcegroups/rg-lumen-security/providers/microsoft.operationalinsights/workspaces/log-lumen-security/providers/microsoft.securityinsights/automationrules/tidy-up",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000040"
+      }
+    },
+    {
+      "why": "Leo deletes the whole security group",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:46:00Z",
+        "OperationNameValue": "MICROSOFT.RESOURCES/SUBSCRIPTIONS/RESOURCEGROUPS/DELETE",
+        "ActivityStatusValue": "Success",
+        "CategoryValue": "Administrative",
+        "Caller": "leo.vidal@lumenelectrical.example",
+        "CallerIpAddress": "198.51.100.23",
+        "Claims_d": {
+          "appid": "c44b4083-3bb0-49c1-b47d-974e53cbdf3c",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/resourcegroups/rg-lumen-security",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000041"
+      }
+    },
+    {
+      "why": "Leo deletes everything else on the list, one by one",
+      "alert": "High",
+      "each_operation": [
+        "MICROSOFT.AUTHORIZATION/ROLEDEFINITIONS/DELETE",
+        "MICROSOFT.AUTHORIZATION/POLICYEXEMPTIONS/DELETE",
+        "MICROSOFT.MANAGEDIDENTITY/USERASSIGNEDIDENTITIES/FEDERATEDIDENTITYCREDENTIALS/DELETE",
+        "MICROSOFT.NETWORK/AZUREFIREWALLS/DELETE",
+        "MICROSOFT.NETWORK/FIREWALLPOLICIES/DELETE",
+        "MICROSOFT.NETWORK/FIREWALLPOLICIES/RULECOLLECTIONGROUPS/DELETE",
+        "MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/DELETE",
+        "MICROSOFT.NETWORK/ROUTETABLES/DELETE",
+        "MICROSOFT.NETWORK/ROUTETABLES/ROUTES/DELETE",
+        "MICROSOFT.NETWORK/VIRTUALNETWORKS/DELETE",
+        "MICROSOFT.NETWORK/VIRTUALNETWORKS/SUBNETS/DELETE",
+        "MICROSOFT.WEB/SITES/DELETE",
+        "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+        "MICROSOFT.STORAGE/STORAGEACCOUNTS/DELETE",
+        "MICROSOFT.INSIGHTS/ACTIVITYLOGALERTS/DELETE",
+        "MICROSOFT.INSIGHTS/SCHEDULEDQUERYRULES/DELETE",
+        "MICROSOFT.INSIGHTS/ACTIONGROUPS/DELETE",
+        "MICROSOFT.OPERATIONALINSIGHTS/WORKSPACES/DELETE",
+        "MICROSOFT.SECURITYINSIGHTS/ALERTRULES/DELETE",
+        "MICROSOFT.SECURITYINSIGHTS/ONBOARDINGSTATES/DELETE"
+      ],
+      "event": {
+        "TimeGenerated": "2026-12-24T02:47:00Z",
+        "ActivityStatusValue": "Succeeded",
+        "CategoryValue": "Administrative",
+        "Caller": "leo.vidal@lumenelectrical.example",
+        "CallerIpAddress": "198.51.100.23",
+        "Claims_d": {
+          "appid": "c44b4083-3bb0-49c1-b47d-974e53cbdf3c",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/resourcegroups/rg-lumen-portal",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000042"
+      }
+    },
+    {
+      "why": "The pipeline changes the same network rule",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T09:10:00Z",
+        "OperationNameValue": "MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/SECURITYRULES/WRITE",
+        "ActivityStatusValue": "Success",
+        "CategoryValue": "Administrative",
+        "Caller": "55555555-0000-4000-8000-000000000002",
+        "CallerIpAddress": "192.0.2.44",
+        "Claims_d": {
+          "appid": "55555555-0000-4000-8000-0000000000a2",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/resourcegroups/rg-lumen-portal/providers/microsoft.network/networksecuritygroups/nsg-app/securityrules/deny-all-out",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000043"
+      }
+    },
+    {
+      "why": "Leo tries and Azure says no",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T09:11:00Z",
+        "OperationNameValue": "MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/SECURITYRULES/WRITE",
+        "ActivityStatusValue": "Failure",
+        "CategoryValue": "Administrative",
+        "Caller": "leo.vidal@lumenelectrical.example",
+        "CallerIpAddress": "198.51.100.23",
+        "Claims_d": {
+          "appid": "c44b4083-3bb0-49c1-b47d-974e53cbdf3c",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/resourcegroups/rg-lumen-portal/providers/microsoft.network/networksecuritygroups/nsg-app/securityrules/deny-all-out",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000044"
+      }
+    },
+    {
+      "why": "Ana restarts the portal",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T09:12:00Z",
+        "OperationNameValue": "MICROSOFT.WEB/SITES/RESTART/ACTION",
+        "ActivityStatusValue": "Success",
+        "CategoryValue": "Administrative",
+        "Caller": "ana.ruiz@lumenelectrical.example",
+        "CallerIpAddress": "203.0.113.10",
+        "Claims_d": {
+          "appid": "c44b4083-3bb0-49c1-b47d-974e53cbdf3c",
+          "ver": "1.0"
+        },
+        "_ResourceId": "/subscriptions/99999999-0000-4000-8000-000000000001/resourcegroups/rg-lumen-portal/providers/microsoft.web/sites/app-lumen-portal",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000045"
+      }
+    }
+  ]
+}

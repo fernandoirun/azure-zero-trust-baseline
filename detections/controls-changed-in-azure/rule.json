@@ -1,0 +1,40 @@
+{
+  "name": "A control changed in Azure",
+  "what_to_do": "A role, a guardrail, the network, the portal's front door or the logs changed outside the pipelines, or something was deleted. Compare it with the repository.",
+  "severity": "Medium",
+  "tactics": [
+    "DefenseEvasion",
+    "PrivilegeEscalation"
+  ],
+  "techniques": [
+    "T1562",
+    "T1098"
+  ],
+  "attack": [
+    "T1685",
+    "T1686",
+    "T1098.003"
+  ],
+  "entities": [
+    {
+      "type": "Account",
+      "identifier": "FullName",
+      "column": "Actor"
+    },
+    {
+      "type": "IP",
+      "identifier": "Address",
+      "column": "ActorIp"
+    },
+    {
+      "type": "AzureResource",
+      "identifier": "ResourceId",
+      "column": "ResourceId"
+    }
+  ],
+  "sabotage": {
+    "idea": "Forget that Azure writes these names in capital letters",
+    "find": "Control in~ (Controls)",
+    "replace": "Control in (Controls)"
+  }
+}

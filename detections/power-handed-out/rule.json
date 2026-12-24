@@ -1,0 +1,33 @@
+{
+  "name": "Power handed out",
+  "what_to_do": "Somebody handed out power that nobody had asked for: every subscription, a role, PIM's own rules, or a new way into an application. If nobody can say why, undo it now.",
+  "severity": "High",
+  "tactics": [
+    "Persistence",
+    "PrivilegeEscalation"
+  ],
+  "techniques": [
+    "T1098"
+  ],
+  "attack": [
+    "T1098.001",
+    "T1098.003"
+  ],
+  "entities": [
+    {
+      "type": "Account",
+      "identifier": "FullName",
+      "column": "Actor"
+    },
+    {
+      "type": "IP",
+      "identifier": "Address",
+      "column": "ActorIp"
+    }
+  ],
+  "sabotage": {
+    "idea": "Expect the phrase to end where the role name ends",
+    "find": "OperationName startswith \"User has elevated",
+    "replace": "OperationName =~ \"User has elevated"
+  }
+}

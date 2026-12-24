@@ -1,0 +1,20 @@
+# Copy it to terraform.tfvars, which git ignores, and put your own values.
+
+subscription_id = "00000000-0000-0000-0000-000000000000"
+tenant_id       = "00000000-0000-0000-0000-000000000000"
+
+# terraform -chdir=1-foundation output for_portal
+foundation = {
+  workspace_id        = ""
+  resource_group_name = ""
+  location            = ""
+  portal = {
+    name               = ""
+    client_id          = ""
+    identity_id        = ""
+    identity_client_id = ""
+  }
+}
+
+# Each host here is a hole somebody has asked for. The first one brings the firewall, and its bill.
+allowed_hosts = []

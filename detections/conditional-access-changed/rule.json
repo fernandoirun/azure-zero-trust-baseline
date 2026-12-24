@@ -1,0 +1,32 @@
+{
+  "name": "Sign-in rules changed",
+  "what_to_do": "A Conditional Access policy changed. If there is no reviewed pull request that explains it, put it back and find out who did it.",
+  "severity": "High",
+  "tactics": [
+    "Persistence",
+    "DefenseEvasion"
+  ],
+  "techniques": [
+    "T1556"
+  ],
+  "attack": [
+    "T1556.009"
+  ],
+  "entities": [
+    {
+      "type": "Account",
+      "identifier": "FullName",
+      "column": "Actor"
+    },
+    {
+      "type": "IP",
+      "identifier": "Address",
+      "column": "ActorIp"
+    }
+  ],
+  "sabotage": {
+    "idea": "Read the JSON without unpacking the text around it",
+    "find": "parse_json(tostring(Details.oldValue)).state",
+    "replace": "Details.oldValue.state"
+  }
+}

@@ -1,0 +1,24 @@
+# Copy it to terraform.tfvars, which git ignores, and put your own values.
+
+subscription_id    = "00000000-0000-0000-0000-000000000000"
+tenant_id          = "00000000-0000-0000-0000-000000000000"
+emergency_group_id = "00000000-0000-0000-0000-000000000000" # created by hand, see docs/rollout.md
+pilot_group_id     = "00000000-0000-0000-0000-000000000000"
+
+# terraform -chdir=1-foundation output for_security
+foundation = {
+  workspace_id            = ""
+  admin_accounts_group_id = ""
+  privileged_group_ids    = []
+  pipelines               = {}
+}
+
+# off > report_only > pilot > everyone. CA06 has no report_only.
+rollout = {
+  CA01 = "report_only"
+  CA02 = "report_only"
+  CA03 = "report_only"
+  CA04 = "report_only"
+  CA05 = "report_only"
+  CA06 = "off"
+}

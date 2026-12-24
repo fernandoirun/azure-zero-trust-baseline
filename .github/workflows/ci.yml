@@ -1,0 +1,104 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# No job here has credentials for Azure. A pull request can come from anybody.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  terraform:
+    name: ${{ matrix.layer }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        layer: [1-foundation, 2-security, 3-portal]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false # the scripts read Terraform's own output
+
+      - name: Format
+        run: terraform fmt -check -recursive -diff
+
+      - name: Providers, exactly the ones in the lock file
+        run: terraform -chdir=${{ matrix.layer }} init -backend=false -input=false -lockfile=readonly
+
+      - name: Validate
+        run: terraform -chdir=${{ matrix.layer }} validate
+
+      - name: Tests
+        run: terraform -chdir=${{ matrix.layer }} test
+
+      - name: Rules over the whole plan
+        run: python3 scripts/plan_rules.py ${{ matrix.layer }}
+
+      - name: Guardrails against Microsoft's own definitions
+        if: matrix.layer == '1-foundation'
+        run: python3 scripts/check_policies.py
+
+      - name: Mistakes on purpose
+        run: python3 scripts/mutate.py ${{ matrix.layer }}
+
+  detections:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      kusto:
+        # Microsoft's emulator, tag 2026.11.06.1252-2644-b905900-master
+        image: mcr.microsoft.com/azuredataexplorer/kustainer-linux@sha256:2c9f65948a3b411aba6eda5d7a10251a96f8c37e153aa15b721a6e64d35cd1c9
+        env:
+          ACCEPT_EULA: "Y"
+        ports:
+          - 127.0.0.1:8080:8080
+        options: --memory 4g
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: python3 scripts/run_detections.py
+
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: v0.66.0
+
+      - name: Ruff
+        run: pipx run ruff==0.17.8 check scripts && pipx run ruff==0.17.8 format --check scripts
+
+      - name: TFLint
+        run: |
+          tflint --init
+          tflint --recursive --config "$PWD/.tflint.hcl"
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # only to download the plugin without hitting GitHub's limit
+
+      - name: Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: config
+          scan-ref: .
+          trivy-config: trivy.yaml

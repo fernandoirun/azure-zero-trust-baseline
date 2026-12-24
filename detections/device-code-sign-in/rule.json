@@ -1,0 +1,34 @@
+{
+  "name": "Device code sign-in",
+  "what_to_do": "Somebody typed a sign-in code, probably one they were sent. If a session was handed over, revoke that person's sessions first and call them next.",
+  "severity": "High",
+  "tactics": [
+    "InitialAccess",
+    "CredentialAccess"
+  ],
+  "techniques": [
+    "T1566",
+    "T1528"
+  ],
+  "attack": [
+    "T1566.002",
+    "T1528"
+  ],
+  "entities": [
+    {
+      "type": "Account",
+      "identifier": "AadUserId",
+      "column": "UserId"
+    },
+    {
+      "type": "IP",
+      "identifier": "Address",
+      "column": "IPAddress"
+    }
+  ],
+  "sabotage": {
+    "idea": "Forget to look at how the person signed in",
+    "find": "| where AuthenticationProtocol =~ \"deviceCode\"\n",
+    "replace": ""
+  }
+}

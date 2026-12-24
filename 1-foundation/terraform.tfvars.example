@@ -1,0 +1,39 @@
+# Copy it to terraform.tfvars, which git ignores, and put your own values.
+
+subscription_id       = "00000000-0000-0000-0000-000000000000"
+tenant_id             = "00000000-0000-0000-0000-000000000000"
+portal_users_group_id = "00000000-0000-0000-0000-000000000000"
+security_email        = "security@example.com"
+
+# docs/rollout.md says how to create it. Deleted when the layer is applied.
+setup_app = {
+  client_id        = "00000000-0000-0000-0000-000000000000"
+  certificate_path = "setup.pfx"
+}
+
+# Created by hand, before anything else.
+emergency_account_ids = [
+  "22222222-2222-2222-2222-222222222222",
+  "33333333-3333-3333-3333-333333333333",
+]
+
+# Separate accounts, only for administering. Never the ones people read their email with.
+admins = {
+  tier0 = [
+    "00000000-0000-0000-0000-000000000000",
+    "11111111-1111-1111-1111-111111111111",
+  ]
+  tier1 = []
+  tier2 = []
+}
+
+# gh api repos/OWNER/REPO --jq '.owner.id, .id'
+github = {
+  owner    = "example"
+  owner_id = 0
+  repo     = "infrastructure"
+  repo_id  = 0
+}
+
+# Move them here one by one, once their report is clean.
+enforced_guardrails = []

@@ -1,0 +1,8 @@
+// These two accounts are for the day everything else fails. Any sign-in gets a human look, even a failed one.
+let EmergencyAccounts = dynamic(${emergency_account_ids});
+SigninLogs
+| where ingestion_time() > ago(5m)
+| where UserId in~ (EmergencyAccounts)
+| extend What = iff(ResultType == "0", "signed in", strcat("tried and failed: ", ResultDescription))
+| extend AlertSeverity = "High"
+| project TimeGenerated, AlertSeverity, What, UserPrincipalName, UserId, IPAddress, Location, AppDisplayName, CorrelationId

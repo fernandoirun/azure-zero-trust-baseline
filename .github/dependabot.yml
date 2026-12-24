@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: terraform
+    directories: [/1-foundation, /2-security, /3-portal]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7

@@ -1,0 +1,589 @@
+# --- What gets out ---
+
+[[mutation]]
+breaks = "the portal goes out without passing through the network rules"
+file = "portal.tf"
+find = "vnet_route_all_enabled            = true "
+replace = "vnet_route_all_enabled            = false "
+caught_by = "rules"
+says = "site_config.vnet_route_all_enabled is False"
+
+[[mutation]]
+breaks = "the portal is not on its subnet"
+file = "portal.tf"
+find = '  virtual_network_subnet_id       = azurerm_subnet.this["app"].id'
+replace = ""
+caught_by = "test"
+says = "The portal is not on its own subnet"
+
+[[mutation]]
+breaks = "the portal can call anybody, with no firewall to ask"
+file = "network.tf"
+find = 'to = "AzureActiveDirectory"'
+replace = 'to = "Internet"'
+caught_by = "rules"
+says = "allows 10.40.1.0/26 > Internet"
+
+[[mutation]]
+breaks = "every port instead of one"
+file = "network.tf"
+find = 'each.value.access == "Allow" ? "443" : "*"'
+replace = '"*"'
+caught_by = "rules"
+says = "destination_port_range is '*'"
+
+[[mutation]]
+breaks = "the last rule allows instead of denying"
+file = "network.tf"
+find = 'nothing-else-out     = { direction = "Outbound", priority = 4096, access = "Deny"'
+replace = 'nothing-else-out     = { direction = "Outbound", priority = 4096, access = "Allow"'
+caught_by = "test"
+says = "Each list of network rules has to end by denying"
+
+[[mutation]]
+breaks = "network rules written and never attached to the portal's subnet"
+file = "network.tf"
+find = "resource \"azurerm_subnet_network_security_group_association\" \"this\" {\n  for_each = local.network_rules"
+replace = "resource \"azurerm_subnet_network_security_group_association\" \"this\" {\n  for_each = { for name, rules in local.network_rules : name => rules if name != \"app\" }"
+caught_by = "test"
+says = "Each subnet has to have its own network rules"
+
+[[mutation]]
+breaks = "network rules ignored on the way to the data"
+file = "network.tf"
+find = 'each.key == "private_endpoints" ? "Enabled" : "Disabled"'
+replace = '"Disabled"'
+caught_by = "test"
+says = "the rules also apply to private endpoints"
+
+[[mutation]]
+breaks = "the provider's default way out, which is open"
+file = "network.tf"
+find = "  default_outbound_access_enabled = false\n"
+replace = ""
+caught_by = "rules"
+says = "default_outbound_access_enabled is None"
+
+[[mutation]]
+breaks = "outside hosts allowed and no firewall to read their names"
+file = "network.tf"
+find = "firewall = length(var.allowed_hosts) > 0"
+replace = "firewall = length(var.allowed_hosts) > 100"
+caught_by = "test"
+says = "there has to be a firewall in the way"
+
+[[mutation]]
+breaks = "a firewall that nobody needs, and its bill"
+file = "network.tf"
+find = "firewall = length(var.allowed_hosts) > 0"
+replace = "firewall = true"
+caught_by = "test"
+says = "there is no firewall to pay for"
+
+[[mutation]]
+breaks = "a firewall nobody goes through"
+file = "network.tf"
+find = "resource \"azurerm_subnet_route_table_association\" \"app\" {\n  count = local.firewall ? 1 : 0"
+replace = "resource \"azurerm_subnet_route_table_association\" \"app\" {\n  count = 0"
+caught_by = "test"
+says = "there has to be a firewall in the way"
+
+[[mutation]]
+breaks = "another route on the portal's subnet, so it goes round the firewall"
+file = "network.tf"
+find = "  route_table_id = azurerm_route_table.app[0].id\n"
+replace = "  route_table_id = \"${azurerm_route_table.app[0].id}-old\"\n"
+caught_by = "test"
+says = "The portal's way out has to lead to the firewall"
+
+[[mutation]]
+breaks = "the firewall lets every name through"
+file = "network.tf"
+find = 'sort(concat(["login.microsoftonline.com"], tolist(var.allowed_hosts)))'
+replace = '["*"]'
+caught_by = "rules"
+says = "allows a whole family of hosts"
+
+[[mutation]]
+breaks = "a firewall rule by address, which is read before the names"
+file = "network.tf"
+find = "  # Only application rules. Network rules are read first and would skip the names.\n"
+replace = '''
+  network_rule_collection {
+    name     = "temp"
+    priority = 150
+    action   = "Allow"
+    rule {
+      name                  = "temp"
+      protocols             = ["TCP"]
+      source_addresses      = ["*"]
+      destination_addresses = ["*"]
+      destination_ports     = ["443"]
+    }
+  }
+'''
+caught_by = "rules"
+says = "network and NAT rules skip the list of names"
+
+[[mutation]]
+breaks = "wildcards in the list of hosts"
+file = "variables.tf"
+find = '^([a-z0-9-]+\\.)+[a-z]{2,}$'
+replace = '^([a-z0-9*-]+\\.)+[a-z]{2,}$'
+caught_by = "test"
+says = "Missing expected failure"
+
+# --- Who gets in ---
+
+[[mutation]]
+breaks = "the portal opens without signing in"
+file = "portal.tf"
+find = "require_authentication = true"
+replace = "require_authentication = false"
+caught_by = "test"
+says = "Every page of the portal asks who you are"
+
+[[mutation]]
+breaks = "one page left out of the sign-in"
+file = "portal.tf"
+find = "    require_https          = true\n"
+replace = "    require_https          = true\n    excluded_paths         = [\"/health\"]\n"
+caught_by = "test"
+says = "Every page of the portal asks who you are"
+
+[[mutation]]
+breaks = "accounts from any company"
+file = "portal.tf"
+find = "https://login.microsoftonline.com/${var.tenant_id}/v2.0"
+replace = "https://login.microsoftonline.com/common/v2.0"
+caught_by = "test"
+says = "Only this company's directory"
+
+[[mutation]]
+breaks = "a token made for another application is good here"
+file = "portal.tf"
+find = "      allowed_applications       = [var.foundation.portal.client_id]\n"
+replace = ""
+caught_by = "test"
+says = "Only this company's directory"
+
+[[mutation]]
+breaks = "the sign-in falls back to the weaker flow without a word"
+file = "portal.tf"
+find = "      client_secret_setting_name = local.sign_in_without_secret\n"
+replace = ""
+caught_by = "test"
+says = "The sign-in is signed by the managed identity"
+
+[[mutation]]
+breaks = "the provider's default for publishing passwords, which is yes"
+file = "portal.tf"
+find = "  webdeploy_publish_basic_authentication_enabled = false\n"
+replace = ""
+caught_by = "rules"
+says = "webdeploy_publish_basic_authentication_enabled is None"
+
+[[mutation]]
+breaks = "the publishing site is open"
+file = "portal.tf"
+find = 'scm_ip_restriction_default_action = "Deny" '
+replace = 'scm_ip_restriction_default_action = "Allow" '
+caught_by = "test"
+says = "no open publishing site"
+
+[[mutation]]
+breaks = "a key in the portal's settings, where anybody who opens the portal in Azure can read it"
+file = "portal.tf"
+find = "  app_settings = {\n"
+replace = "  app_settings = {\n    STORAGE_KEY = azurerm_storage_account.this.primary_access_key\n"
+caught_by = "rules"
+says = "a setting nobody has reviewed"
+
+# --- The data ---
+
+[[mutation]]
+breaks = "the vault is on the Internet"
+file = "data.tf"
+find = "public_network_access_enabled = false"
+replace = "public_network_access_enabled = true"
+caught_by = "rules"
+says = "azurerm_key_vault.this: can be reached from the Internet"
+
+[[mutation]]
+breaks = "the vault's second lock is open"
+file = "data.tf"
+find = "    default_action = \"Deny\"\n    bypass         = \"None\"\n"
+replace = "    default_action = \"Allow\"\n    bypass         = \"None\"\n"
+caught_by = "rules"
+says = "network_acls.default_action is 'Allow'"
+
+[[mutation]]
+breaks = "the files open with a key"
+file = "data.tf"
+find = "shared_access_key_enabled         = false"
+replace = "shared_access_key_enabled         = true"
+caught_by = "rules"
+says = "azurerm_storage_account.this: shared_access_key_enabled is True"
+
+[[mutation]]
+breaks = "a wrong private name: the portal looks for its data on the Internet"
+file = "data.tf"
+find = "privatelink.vaultcore.azure.net"
+replace = "privatelink.vault.azure.net"
+caught_by = "test"
+says = "A wrong zone name gives no error"
+
+[[mutation]]
+breaks = "the vault's private door leads to the files"
+file = "data.tf"
+find = "vault = { id = azurerm_key_vault.this.id,"
+replace = "vault = { id = azurerm_storage_account.this.id,"
+caught_by = "test"
+says = "Each private door has to lead to its own data"
+
+[[mutation]]
+breaks = "nobody records who opens the vault"
+file = "portal.tf"
+find = "      vault  = { id = azurerm_key_vault.this.id, logs = [\"AuditEvent\"] }\n"
+replace = ""
+caught_by = "test"
+says = "send their logs"
+
+# --- Things that somebody adds in a hurry ---
+
+[[mutation]]
+breaks = "new resource: storage account with the provider's defaults"
+file = "rogue.tf"
+replace = '''
+resource "azurerm_storage_account" "temp" {
+  name                     = "sttemp"
+  resource_group_name      = local.group
+  location                 = local.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+}
+'''
+caught_by = "rules"
+says = "azurerm_storage_account.temp: can be reached from the Internet"
+
+[[mutation]]
+breaks = "new resource: a public IP address"
+file = "rogue.tf"
+replace = '''
+resource "azurerm_public_ip" "temp" {
+  name                = "pip-temp"
+  resource_group_name = local.group
+  location            = local.location
+  allocation_method   = "Static"
+}
+'''
+caught_by = "rules"
+says = "azurerm_public_ip.temp: public IP address"
+
+[[mutation]]
+breaks = "new resource: remote desktop open to the world"
+file = "rogue.tf"
+replace = '''
+resource "azurerm_network_security_rule" "temp" {
+  name                        = "temp"
+  resource_group_name         = local.group
+  network_security_group_name = azurerm_network_security_group.this["app"].name
+  direction                   = "Inbound"
+  priority                    = 200
+  access                      = "Allow"
+  protocol                    = "Tcp"
+  source_address_prefix       = "Internet"
+  source_port_range           = "*"
+  destination_address_prefix  = "10.40.1.0/26"
+  destination_port_ranges     = ["3389"]
+}
+'''
+caught_by = "rules"
+says = "azurerm_network_security_rule.temp: destination_port_range is None"
+
+[[mutation]]
+breaks = "new resource: the Internet comes in through the back, once there is a firewall"
+file = "rogue.tf"
+replace = '''
+resource "azurerm_network_security_rule" "temp" {
+  count                       = local.firewall ? 1 : 0
+  name                        = "temp"
+  resource_group_name         = local.group
+  network_security_group_name = azurerm_network_security_group.this["app"].name
+  direction                   = "Inbound"
+  priority                    = 200
+  access                      = "Allow"
+  protocol                    = "Tcp"
+  source_address_prefix       = "Internet"
+  source_port_range           = "*"
+  destination_address_prefix  = "10.40.1.0/26"
+  destination_port_range      = "443"
+}
+'''
+caught_by = "rules"
+says = "azurerm_network_security_rule.temp[0]: allows Internet > 10.40.1.0/26"
+
+[[mutation]]
+breaks = "new resource: remote desktop, hidden inside the group"
+file = "rogue.tf"
+replace = '''
+resource "azurerm_network_security_group" "temp" {
+  name                = "nsg-temp"
+  resource_group_name = local.group
+  location            = local.location
+  security_rule {
+    name                       = "temp"
+    direction                  = "Inbound"
+    priority                   = 200
+    access                     = "Allow"
+    protocol                   = "*"
+    source_address_prefix      = "*"
+    source_port_range          = "*"
+    destination_address_prefix = "*"
+    destination_port_range     = "*"
+  }
+}
+'''
+caught_by = "rules"
+says = "azurerm_network_security_group.temp: rules written inside the group"
+
+[[mutation]]
+breaks = "new resource: a kind nobody has judged"
+file = "rogue.tf"
+replace = '''
+resource "azurerm_container_registry" "temp" {
+  name                = "crtemp"
+  resource_group_name = local.group
+  location            = local.location
+  sku                 = "Basic"
+  admin_enabled       = true
+}
+'''
+caught_by = "rules"
+says = "azurerm_container_registry.temp: new kind of resource"
+
+# --- Settings that are easy to get wrong and hard to see ---
+
+[[mutation]]
+breaks = "anybody can attach a debugger to the portal"
+file = "portal.tf"
+find = '''
+    http2_enabled                     = true
+'''
+replace = '''
+    http2_enabled                     = true
+    remote_debugging_enabled          = true
+    remote_debugging_version          = "VS2022"
+'''
+caught_by = "rules"
+says = "remote_debugging_enabled is True"
+
+[[mutation]]
+breaks = "the portal accepts TLS 1.0"
+file = "portal.tf"
+find = 'minimum_tls_version               = "1.2"'
+replace = 'minimum_tls_version               = "1.0"'
+caught_by = "rules"
+says = "minimum_tls_version is '1.0'"
+
+[[mutation]]
+breaks = "any website can read the portal's answers"
+file = "portal.tf"
+find = '''
+    http2_enabled                     = true
+'''
+replace = '''
+    http2_enabled                     = true
+    cors {
+      allowed_origins = ["*"]
+    }
+'''
+caught_by = "rules"
+says = "site_config.cors is"
+
+[[mutation]]
+breaks = "sessions are written to the portal's disk"
+file = "portal.tf"
+find = "token_store_enabled = false"
+replace = "token_store_enabled = true"
+caught_by = "rules"
+says = "token_store_enabled is True"
+
+[[mutation]]
+breaks = "after signing in, the portal can send people to another site"
+file = "portal.tf"
+find = "token_store_enabled = false"
+replace = '''
+token_store_enabled = false
+      allowed_external_redirect_urls = ["https://example.org"]'''
+caught_by = "rules"
+says = "allowed_external_redirect_urls is"
+
+[[mutation]]
+breaks = "signing in works without HTTPS"
+file = "portal.tf"
+find = '''
+    require_https          = true
+'''
+replace = '''
+    require_https          = false
+'''
+caught_by = "rules"
+says = "require_https is False"
+
+[[mutation]]
+breaks = "the portal signs people in with another application"
+file = "portal.tf"
+find = '''
+      client_id                  = var.foundation.portal.client_id
+'''
+replace = '''
+      client_id                  = "99999999-0000-0000-0000-000000000000"
+'''
+caught_by = "rules"
+says = "client_id is"
+
+[[mutation]]
+breaks = "the network lock of the files is open"
+file = "data.tf"
+find = '''
+    default_action = "Deny"
+    bypass         = ["None"]'''
+replace = '''
+    default_action = "Allow"
+    bypass         = ["None"]'''
+caught_by = "rules"
+says = "network_rules.default_action is"
+
+[[mutation]]
+breaks = "any Azure service skips the network lock of the files"
+file = "data.tf"
+find = 'bypass         = ["None"]'
+replace = 'bypass         = ["AzureServices"]'
+caught_by = "rules"
+says = "network_rules.bypass is ['AzureServices']"
+
+[[mutation]]
+breaks = "any Azure service skips the network lock of the vault"
+file = "data.tf"
+find = 'bypass         = "None"'
+replace = 'bypass         = "AzureServices"'
+caught_by = "rules"
+says = "network_acls.bypass is 'AzureServices'"
+
+[[mutation]]
+breaks = "the files can be copied to any other account"
+file = "data.tf"
+find = '''
+  allowed_copy_scope                = "PrivateLink"
+'''
+replace = ""
+caught_by = "rules"
+says = "allowed_copy_scope is None"
+
+[[mutation]]
+breaks = "the files keep no old versions"
+file = "data.tf"
+find = '''
+  blob_properties {
+    versioning_enabled = true
+    delete_retention_policy {
+      days = 14
+    }
+    container_delete_retention_policy {
+      days = 14
+    }
+  }
+'''
+replace = ""
+caught_by = "rules"
+says = "blob_properties.versioning_enabled is None"
+
+[[mutation]]
+breaks = "new resource: a private way to somebody else's storage"
+file = "rogue.tf"
+replace = '''
+resource "azurerm_private_endpoint" "temp" {
+  name                = "pe-temp"
+  resource_group_name = local.group
+  location            = local.location
+  subnet_id           = azurerm_subnet.this["private_endpoints"].id
+  private_service_connection {
+    name                           = "temp"
+    private_connection_resource_id = "/subscriptions/99999999-0000-0000-0000-000000000009/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/stranger"
+    subresource_names              = ["blob"]
+    is_manual_connection           = true
+    request_message                = "hi"
+  }
+}
+'''
+caught_by = "rules"
+says = "leads to something that is not in this plan"
+
+[[mutation]]
+breaks = "names are asked to somebody else's DNS"
+file = "network.tf"
+find = 'address_space       = ["10.40.0.0/22"]'
+replace = '''
+address_space       = ["10.40.0.0/22"]
+  dns_servers         = ["203.0.113.53"]'''
+caught_by = "rules"
+says = "dns_servers is ['203.0.113.53']"
+
+[[mutation]]
+breaks = "the firewall says nothing about known bad addresses"
+file = "network.tf"
+find = 'threat_intelligence_mode = "Alert"'
+replace = 'threat_intelligence_mode = "Off"'
+caught_by = "rules"
+says = "threat_intelligence_mode is 'Off'"
+
+[[mutation]]
+breaks = "the allowed hosts can be called without HTTPS"
+file = "network.tf"
+find = '''
+      protocols {
+        type = "Https"
+        port = 443
+      }
+    }
+  }
+
+  # Azure Firewall lets'''
+replace = '''
+      protocols {
+        type = "Http"
+        port = 80
+      }
+    }
+  }
+
+  # Azure Firewall lets'''
+caught_by = "rules"
+says = "allows something that is not HTTPS"
+
+[[mutation]]
+breaks = "the firewall does not read the list"
+file = "network.tf"
+find = '''
+  firewall_policy_id  = azurerm_firewall_policy.this[0].id
+
+  ip'''
+replace = '''
+
+  ip'''
+caught_by = "rules"
+says = "does not read the list of names"
+
+[[mutation]]
+breaks = "the firewall allows a whole category of websites"
+file = "network.tf"
+find = '''
+      name              = "https-by-name"
+'''
+replace = '''
+      name              = "https-by-name"
+      web_categories = ["ComputersAndTechnology"]
+'''
+caught_by = "rules"
+says = "allows a whole family of hosts"

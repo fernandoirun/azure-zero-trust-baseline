@@ -1,0 +1,37 @@
+{
+  "name": "Privilege given outside PIM",
+  "what_to_do": "An account got an admin role, or entered a privileged group, without asking for it through PIM. Take it out first and ask why later.",
+  "severity": "High",
+  "tactics": [
+    "Persistence",
+    "PrivilegeEscalation"
+  ],
+  "techniques": [
+    "T1098"
+  ],
+  "attack": [
+    "T1098.003"
+  ],
+  "entities": [
+    {
+      "type": "Account",
+      "identifier": "FullName",
+      "column": "Actor"
+    },
+    {
+      "type": "Account",
+      "identifier": "FullName",
+      "column": "Added"
+    },
+    {
+      "type": "IP",
+      "identifier": "Address",
+      "column": "ActorIp"
+    }
+  ],
+  "sabotage": {
+    "idea": "Trust the name MS-PIM instead of the ID",
+    "find": "tostring(InitiatedBy.app.servicePrincipalId) !~ \"${pim_principal_id}\"",
+    "replace": "tostring(InitiatedBy.app.displayName) != \"MS-PIM\""
+  }
+}

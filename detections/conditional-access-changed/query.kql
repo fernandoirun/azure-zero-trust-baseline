@@ -1,0 +1,17 @@
+// Every change is worth a look, the pipeline's too: whoever controls it could leave somebody out of MFA.
+// About twenty alerts while the rules are being rolled out, and a handful a year after that.
+AuditLogs
+| where ingestion_time() > ago(5m)
+| where LoggedByService =~ "Conditional Access" and Result =~ "success"
+| extend Details = TargetResources[0].modifiedProperties[0]
+// oldValue and newValue are text with JSON inside: read the text first, then the JSON.
+| extend Before = tostring(parse_json(tostring(Details.oldValue)).state)
+| extend After = tostring(parse_json(tostring(Details.newValue)).state)
+| extend What = case(
+    OperationName startswith "Delete", "deleted",
+    Before =~ "enabled" and After !~ "enabled", "switched off",
+    "changed")
+| extend AlertSeverity = iff(What == "changed", "Medium", "High")
+| extend Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
+| extend ActorIp = tostring(InitiatedBy.user.ipAddress)
+| project TimeGenerated, AlertSeverity, What, OperationName, Policy = tostring(TargetResources[0].displayName), Before, After, Actor, ActorIp, CorrelationId

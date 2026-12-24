@@ -1,0 +1,242 @@
+{
+  "table": "AuditLogs",
+  "events": [
+    {
+      "why": "The pipeline itself switches MFA off",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:20:00Z",
+        "OperationName": "Update Conditional Access policy",
+        "Category": "Policy",
+        "LoggedByService": "Conditional Access",
+        "Result": "success",
+        "InitiatedBy": {
+          "app": {
+            "appId": null,
+            "displayName": "github-lumen-security",
+            "servicePrincipalId": "55555555-0000-4000-8000-000000000001",
+            "servicePrincipalName": null
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "66666666-0000-4000-8000-000000000002",
+            "displayName": "CA02 - MFA for everybody, everywhere",
+            "type": "Policy",
+            "modifiedProperties": [
+              {
+                "displayName": "ConditionalAccessPolicy",
+                "oldValue": "{\"displayName\":\"CA02 - MFA for everybody, everywhere\",\"state\":\"enabled\",\"conditions\":{\"users\":{\"includeUsers\":[\"All\"],\"excludeUsers\":[],\"excludeGroups\":[\"33333333-0000-4000-8000-0000000000ee\"]}}}",
+                "newValue": "{\"displayName\":\"CA02 - MFA for everybody, everywhere\",\"state\":\"disabled\",\"conditions\":{\"users\":{\"includeUsers\":[\"All\"],\"excludeUsers\":[],\"excludeGroups\":[\"33333333-0000-4000-8000-0000000000ee\"]}}}"
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000005"
+      }
+    },
+    {
+      "why": "Leo deletes the policy",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:21:00Z",
+        "OperationName": "Delete Conditional Access policy",
+        "Category": "Policy",
+        "LoggedByService": "Conditional Access",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "66666666-0000-4000-8000-000000000002",
+            "displayName": "CA02 - MFA for everybody, everywhere",
+            "type": "Policy",
+            "modifiedProperties": [
+              {
+                "displayName": "ConditionalAccessPolicy",
+                "oldValue": "{\"displayName\":\"CA02 - MFA for everybody, everywhere\",\"state\":\"enabled\",\"conditions\":{\"users\":{\"includeUsers\":[\"All\"],\"excludeUsers\":[],\"excludeGroups\":[\"33333333-0000-4000-8000-0000000000ee\"]}}}",
+                "newValue": null
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000006"
+      }
+    },
+    {
+      "why": "Leo leaves one more account out of MFA",
+      "alert": "Medium",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:22:00Z",
+        "OperationName": "Update Conditional Access policy",
+        "Category": "Policy",
+        "LoggedByService": "Conditional Access",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "66666666-0000-4000-8000-000000000002",
+            "displayName": "CA02 - MFA for everybody, everywhere",
+            "type": "Policy",
+            "modifiedProperties": [
+              {
+                "displayName": "ConditionalAccessPolicy",
+                "oldValue": "{\"displayName\":\"CA02 - MFA for everybody, everywhere\",\"state\":\"enabled\",\"conditions\":{\"users\":{\"includeUsers\":[\"All\"],\"excludeUsers\":[],\"excludeGroups\":[\"33333333-0000-4000-8000-0000000000ee\"]}}}",
+                "newValue": "{\"displayName\":\"CA02 - MFA for everybody, everywhere\",\"state\":\"enabled\",\"conditions\":{\"users\":{\"includeUsers\":[\"All\"],\"excludeUsers\":[\"22222222-0000-4000-8000-000000000003\"],\"excludeGroups\":[\"33333333-0000-4000-8000-0000000000ee\"]}}}"
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000007"
+      }
+    },
+    {
+      "why": "Leo adds an address to the trusted locations",
+      "alert": "Medium",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:23:00Z",
+        "OperationName": "Update named location",
+        "Category": "Policy",
+        "LoggedByService": "Conditional Access",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "77777777-0000-4000-8000-000000000001",
+            "displayName": "Office",
+            "type": "Policy",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000008"
+      }
+    },
+    {
+      "why": "The pipeline leaves one more account out of MFA",
+      "alert": "Medium",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:24:00Z",
+        "OperationName": "Update conditional access policy",
+        "Category": "Policy",
+        "LoggedByService": "Conditional Access",
+        "Result": "success",
+        "InitiatedBy": {
+          "app": {
+            "appId": null,
+            "displayName": "github-lumen-security",
+            "servicePrincipalId": "55555555-0000-4000-8000-000000000001",
+            "servicePrincipalName": null
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "66666666-0000-4000-8000-000000000002",
+            "displayName": "CA02 - MFA for everybody, everywhere",
+            "type": "Policy",
+            "modifiedProperties": [
+              {
+                "displayName": "ConditionalAccessPolicy",
+                "oldValue": "{\"displayName\":\"CA02 - MFA for everybody, everywhere\",\"state\":\"enabled\",\"conditions\":{\"users\":{\"includeUsers\":[\"All\"],\"excludeUsers\":[],\"excludeGroups\":[\"33333333-0000-4000-8000-0000000000ee\"]}}}",
+                "newValue": "{\"displayName\":\"CA02 - MFA for everybody, everywhere\",\"state\":\"enabled\",\"conditions\":{\"users\":{\"includeUsers\":[\"All\"],\"excludeUsers\":[\"22222222-0000-4000-8000-000000000003\"],\"excludeGroups\":[\"33333333-0000-4000-8000-0000000000ee\"]}}}"
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000009"
+      }
+    },
+    {
+      "why": "Leo tries to change a policy and is not allowed",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T09:00:00Z",
+        "OperationName": "Update Conditional Access policy",
+        "Category": "Policy",
+        "LoggedByService": "Conditional Access",
+        "Result": "failure",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "66666666-0000-4000-8000-000000000002",
+            "displayName": "CA02 - MFA for everybody, everywhere",
+            "type": "Policy",
+            "modifiedProperties": [
+              {
+                "displayName": "ConditionalAccessPolicy",
+                "oldValue": "{\"displayName\":\"CA02 - MFA for everybody, everywhere\",\"state\":\"enabled\",\"conditions\":{\"users\":{\"includeUsers\":[\"All\"],\"excludeUsers\":[],\"excludeGroups\":[\"33333333-0000-4000-8000-0000000000ee\"]}}}",
+                "newValue": "{\"displayName\":\"CA02 - MFA for everybody, everywhere\",\"state\":\"disabled\",\"conditions\":{\"users\":{\"includeUsers\":[\"All\"],\"excludeUsers\":[],\"excludeGroups\":[\"33333333-0000-4000-8000-0000000000ee\"]}}}"
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000010"
+      }
+    },
+    {
+      "why": "Ana renames a group",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T09:01:00Z",
+        "OperationName": "Update group",
+        "Category": "GroupManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000001",
+            "displayName": null,
+            "userPrincipalName": "ana.ruiz@lumenelectrical.example",
+            "ipAddress": "203.0.113.10",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "33333333-0000-4000-8000-0000000000cc",
+            "displayName": null,
+            "type": "Group",
+            "modifiedProperties": [
+              {
+                "displayName": "DisplayName",
+                "oldValue": "[\"workshop\"]",
+                "newValue": "[\"workshop-staff\"]"
+              }
+            ]
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000011"
+      }
+    }
+  ]
+}

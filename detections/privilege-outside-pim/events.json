@@ -1,0 +1,394 @@
+{
+  "table": "AuditLogs",
+  "events": [
+    {
+      "why": "Leo makes Mia Global Administrator directly",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:30:00Z",
+        "OperationName": "Add member to role",
+        "Category": "RoleManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "22222222-0000-4000-8000-000000000003",
+            "displayName": null,
+            "type": "User",
+            "userPrincipalName": "mia.costa@lumenelectrical.example",
+            "modifiedProperties": [
+              {
+                "displayName": "Role.ObjectID",
+                "oldValue": null,
+                "newValue": "\"88888888-0000-4000-8000-000000000001\""
+              },
+              {
+                "displayName": "Role.DisplayName",
+                "oldValue": null,
+                "newValue": "\"Global Administrator\""
+              },
+              {
+                "displayName": "Role.TemplateId",
+                "oldValue": null,
+                "newValue": "\"62e90394-69f5-4237-9190-012177145e10\""
+              }
+            ]
+          },
+          {
+            "id": "88888888-0000-4000-8000-000000000001",
+            "displayName": null,
+            "type": "Role",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000012"
+      }
+    },
+    {
+      "why": "Leo puts Mia in the tier 0 group by hand",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:31:00Z",
+        "OperationName": "Add member to group",
+        "Category": "GroupManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "22222222-0000-4000-8000-000000000003",
+            "displayName": null,
+            "type": "User",
+            "userPrincipalName": "mia.costa@lumenelectrical.example",
+            "modifiedProperties": [
+              {
+                "displayName": "Group.ObjectID",
+                "oldValue": null,
+                "newValue": "\"33333333-0000-4000-8000-000000000001\""
+              },
+              {
+                "displayName": "Group.DisplayName",
+                "oldValue": null,
+                "newValue": "\"sg-tier0\""
+              }
+            ]
+          },
+          {
+            "id": "33333333-0000-4000-8000-000000000001",
+            "displayName": null,
+            "type": "Group",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000013"
+      }
+    },
+    {
+      "why": "Leo puts Mia in the group that skips every sign-in rule",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:32:00Z",
+        "OperationName": "Add member to group",
+        "Category": "GroupManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "22222222-0000-4000-8000-000000000003",
+            "displayName": null,
+            "type": "User",
+            "userPrincipalName": "mia.costa@lumenelectrical.example",
+            "modifiedProperties": [
+              {
+                "displayName": "Group.ObjectID",
+                "oldValue": null,
+                "newValue": "\"33333333-0000-4000-8000-0000000000ee\""
+              },
+              {
+                "displayName": "Group.DisplayName",
+                "oldValue": null,
+                "newValue": "\"sg-emergency\""
+              }
+            ]
+          },
+          {
+            "id": "33333333-0000-4000-8000-0000000000ee",
+            "displayName": null,
+            "type": "Group",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000014"
+      }
+    },
+    {
+      "why": "Leo gives Mia a role over a part of the company",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:32:20Z",
+        "OperationName": "Add scoped member to role",
+        "Category": "RoleManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "22222222-0000-4000-8000-000000000003",
+            "displayName": null,
+            "type": "User",
+            "userPrincipalName": "mia.costa@lumenelectrical.example",
+            "modifiedProperties": [
+              {
+                "displayName": "Role.ObjectID",
+                "oldValue": null,
+                "newValue": "\"88888888-0000-4000-8000-000000000001\""
+              },
+              {
+                "displayName": "Role.DisplayName",
+                "oldValue": null,
+                "newValue": "\"Global Administrator\""
+              },
+              {
+                "displayName": "Role.TemplateId",
+                "oldValue": null,
+                "newValue": "\"62e90394-69f5-4237-9190-012177145e10\""
+              }
+            ]
+          },
+          {
+            "id": "88888888-0000-4000-8000-000000000001",
+            "displayName": null,
+            "type": "Role",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000015"
+      }
+    },
+    {
+      "why": "Leo makes Mia the owner of the tier 0 group, so that she can let herself in",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:32:40Z",
+        "OperationName": "Add owner to group",
+        "Category": "GroupManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000002",
+            "displayName": null,
+            "userPrincipalName": "leo.vidal@lumenelectrical.example",
+            "ipAddress": "198.51.100.23",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "22222222-0000-4000-8000-000000000003",
+            "displayName": null,
+            "type": "User",
+            "userPrincipalName": "mia.costa@lumenelectrical.example",
+            "modifiedProperties": [
+              {
+                "displayName": "Group.ObjectID",
+                "oldValue": null,
+                "newValue": "\"33333333-0000-4000-8000-000000000001\""
+              },
+              {
+                "displayName": "Group.DisplayName",
+                "oldValue": null,
+                "newValue": "\"sg-tier0\""
+              }
+            ]
+          },
+          {
+            "id": "33333333-0000-4000-8000-000000000001",
+            "displayName": null,
+            "type": "Group",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000016"
+      }
+    },
+    {
+      "why": "An application that calls itself MS-PIM gives the role",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:33:00Z",
+        "OperationName": "Add member to role",
+        "Category": "RoleManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "app": {
+            "appId": null,
+            "displayName": "MS-PIM",
+            "servicePrincipalId": "44444444-0000-4000-8000-0000000000ff",
+            "servicePrincipalName": null
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "22222222-0000-4000-8000-000000000003",
+            "displayName": null,
+            "type": "User",
+            "userPrincipalName": "mia.costa@lumenelectrical.example",
+            "modifiedProperties": [
+              {
+                "displayName": "Role.ObjectID",
+                "oldValue": null,
+                "newValue": "\"88888888-0000-4000-8000-000000000001\""
+              },
+              {
+                "displayName": "Role.DisplayName",
+                "oldValue": null,
+                "newValue": "\"Global Administrator\""
+              },
+              {
+                "displayName": "Role.TemplateId",
+                "oldValue": null,
+                "newValue": "\"62e90394-69f5-4237-9190-012177145e10\""
+              }
+            ]
+          },
+          {
+            "id": "88888888-0000-4000-8000-000000000001",
+            "displayName": null,
+            "type": "Role",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000017"
+      }
+    },
+    {
+      "why": "Ana activates tier 0 through the real PIM",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T08:30:00Z",
+        "OperationName": "Add member to group",
+        "Category": "GroupManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "app": {
+            "appId": null,
+            "displayName": "MS-PIM",
+            "servicePrincipalId": "44444444-0000-4000-8000-000000000001",
+            "servicePrincipalName": null
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "22222222-0000-4000-8000-000000000001",
+            "displayName": null,
+            "type": "User",
+            "userPrincipalName": "ana.ruiz@lumenelectrical.example",
+            "modifiedProperties": [
+              {
+                "displayName": "Group.ObjectID",
+                "oldValue": null,
+                "newValue": "\"33333333-0000-4000-8000-000000000001\""
+              },
+              {
+                "displayName": "Group.DisplayName",
+                "oldValue": null,
+                "newValue": "\"sg-tier0\""
+              }
+            ]
+          },
+          {
+            "id": "33333333-0000-4000-8000-000000000001",
+            "displayName": null,
+            "type": "Group",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000018"
+      }
+    },
+    {
+      "why": "Ana adds Mia to an ordinary group",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T08:40:00Z",
+        "OperationName": "Add member to group",
+        "Category": "GroupManagement",
+        "LoggedByService": "Core Directory",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "id": "22222222-0000-4000-8000-000000000001",
+            "displayName": null,
+            "userPrincipalName": "ana.ruiz@lumenelectrical.example",
+            "ipAddress": "203.0.113.10",
+            "roles": []
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "22222222-0000-4000-8000-000000000003",
+            "displayName": null,
+            "type": "User",
+            "userPrincipalName": "mia.costa@lumenelectrical.example",
+            "modifiedProperties": [
+              {
+                "displayName": "Group.ObjectID",
+                "oldValue": null,
+                "newValue": "\"33333333-0000-4000-8000-0000000000cc\""
+              },
+              {
+                "displayName": "Group.DisplayName",
+                "oldValue": null,
+                "newValue": "\"workshop-staff\""
+              }
+            ]
+          },
+          {
+            "id": "33333333-0000-4000-8000-0000000000cc",
+            "displayName": null,
+            "type": "Group",
+            "modifiedProperties": []
+          }
+        ],
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000019"
+      }
+    }
+  ]
+}

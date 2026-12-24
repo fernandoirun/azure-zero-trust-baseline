@@ -1,0 +1,19 @@
+// Power that somebody hands out, instead of asking for it: every subscription, a role given through PIM itself,
+// PIM's own rules, or a new way into an application. The phrases are the ones in Microsoft's list.
+// An activation has another phrase, so it stays quiet: "Add member to role completed (PIM activation)".
+// Azure's own services write a few of these too. Look at Actor.
+AuditLogs
+| where ingestion_time() > ago(5m)
+| extend What = case(
+    OperationName startswith "User has elevated their access to User Access Administrator", "took over every subscription",
+    OperationName has "member to role in PIM completed", "role handed out in PIM",
+    OperationName =~ "Update role setting in PIM", "PIM's own rules changed",
+    OperationName =~ "Add app role assignment to service principal", "an application got a permission",
+    OperationName has_any ("Certificates and secrets management", "Add service principal credentials"), "an application's passwords changed",
+    OperationName =~ "Update application" and tostring(TargetResources) has "FederatedIdentityCredentials", "who an application trusts changed",
+    "")
+| where isnotempty(What)
+| extend AlertSeverity = "High"
+| extend Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
+| extend ActorIp = tostring(InitiatedBy.user.ipAddress)
+| project TimeGenerated, AlertSeverity, What, OperationName, Actor, ActorIp, Targets = tostring(TargetResources), CorrelationId

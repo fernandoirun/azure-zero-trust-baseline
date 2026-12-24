@@ -1,0 +1,29 @@
+# What Trivy says that we have read and decided not to follow, and why.
+misconfigurations:
+  - id: AZU-0012
+    paths: [1-foundation/main.tf]
+    statement: GitHub's standard runners have no fixed address, so the state account answers from the Internet. No keys, no anonymous access, one role per container. It is also the exemption in guardrails.tf.
+
+  - id: AZU-0010
+    paths: [3-portal/data.tf]
+    statement: No Microsoft service has to reach the portal's files. "Trusted services" is one more way in.
+
+  - id: AZU-0057
+    paths: [1-foundation/main.tf, 3-portal/data.tf]
+    statement: It looks for the old Storage Analytics logs. Reads, writes and deletions go to Sentinel through a diagnostic setting.
+
+  - id: AZU-0058
+    paths: [1-foundation/main.tf, 3-portal/data.tf]
+    statement: Copies in another region would break the guardrail that keeps the data in this one.
+
+  - id: AZU-0060
+    paths: [1-foundation/main.tf, 3-portal/data.tf]
+    statement: Encrypted with Microsoft's keys, twice. Our own keys would add a way to lose everything, and here they would not stop anybody that the roles let through.
+
+  - id: AZU-0001
+    paths: [3-portal/portal.tf]
+    statement: People sign in with Entra ID, not with certificates installed in the browser.
+
+  - id: AZU-0003
+    paths: [3-portal/portal.tf]
+    statement: It only knows auth_settings. The portal uses auth_settings_v2, and the tests check it.

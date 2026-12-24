@@ -1,0 +1,545 @@
+# --- Administrators ---
+
+[[mutation]]
+breaks = "Global Administrator lasts the whole day"
+file = "admins.tf"
+find = 'max         = "PT1H"'
+replace = 'max         = "PT8H"'
+caught_by = "test"
+says = "the less it lasts"
+
+[[mutation]]
+breaks = "whoever resets passwords can become Global Administrator"
+file = "admins.tf"
+find = 'entra_roles = ["Helpdesk Administrator"]'
+replace = 'entra_roles = ["Global Administrator"]'
+caught_by = "rules"
+says = "Entra ID role that does not belong to this tier"
+
+[[mutation]]
+breaks = "nobody has to approve tier 0"
+file = "admins.tf"
+find = "approval    = true # by another tier 0 administrator"
+replace = "approval    = false"
+caught_by = "test"
+says = "Tier 0 needs the approval"
+
+[[mutation]]
+breaks = "the group that approves is empty"
+file = "admins.tf"
+find = "  members            = var.admins.tier0\n"
+replace = "  members            = []\n"
+caught_by = "test"
+says = "Tier 0 needs the approval"
+
+[[mutation]]
+breaks = "activating a role does not ask for MFA"
+file = "admins.tf"
+find = "require_multifactor_authentication = true\n    require_approval"
+replace = "require_multifactor_authentication = false\n    require_approval"
+caught_by = "test"
+says = "Every activation needs MFA"
+
+[[mutation]]
+breaks = "being an administrator can be for good"
+file = "admins.tf"
+find = "expiration_required                = true"
+replace = "expiration_required                = false"
+caught_by = "test"
+says = "Nobody stays in an admin group for good"
+
+[[mutation]]
+breaks = "a Groups Administrator can put anybody in tier 0"
+file = "admins.tf"
+find = "assignable_to_role = true # only tier 0 can change its members"
+replace = "assignable_to_role = false"
+caught_by = "rules"
+says = "assignable_to_role is False"
+
+[[mutation]]
+breaks = "whoever runs Terraform owns the tier 0 group for good"
+file = "admins.tf"
+find = """
+  owners             = var.emergency_account_ids
+}
+
+# People who can approve"""
+replace = """
+}
+
+# People who can approve"""
+caught_by = "rules"
+says = "no owner written"
+
+[[mutation]]
+breaks = "Entra ID keeps its own rules on a new group and nobody notices"
+file = "admins.tf"
+find = "require_approval                   = each.value.approval"
+replace = "require_approval                   = false"
+caught_by = "test"
+says = "Entra ID kept its own rules"
+
+[[mutation]]
+breaks = "one tier 0 administrator is enough"
+file = "variables.tf"
+find = "length(var.admins.tier0) >= 2"
+replace = "length(var.admins.tier0) >= 1"
+caught_by = "test"
+says = "Missing expected failure"
+
+[[mutation]]
+breaks = "new resource: Global Administrator for good"
+file = "rogue.tf"
+replace = '''
+resource "azuread_directory_role_assignment" "temp" {
+  role_id             = "62e90394-69f5-4237-9190-012177145e10"
+  principal_object_id = tolist(var.admins.tier1)[0]
+}
+'''
+caught_by = "rules"
+says = "azuread_directory_role_assignment.temp: Entra ID role given to somebody"
+
+[[mutation]]
+breaks = "new resource: Owner for good"
+file = "rogue.tf"
+replace = '''
+resource "azurerm_role_assignment" "temp" {
+  scope                = local.subscription
+  role_definition_name = "Owner"
+  principal_id         = tolist(var.admins.tier1)[0]
+}
+'''
+caught_by = "rules"
+says = "azurerm_role_assignment.temp: role 'Owner' forever"
+
+[[mutation]]
+breaks = "new resource: tier 1 can change the whole subscription"
+file = "rogue.tf"
+replace = '''
+resource "azurerm_role_assignment" "temp" {
+  scope                = local.subscription
+  role_definition_name = "Contributor"
+  principal_id         = azuread_group_without_members.tier["tier1"].object_id
+}
+'''
+caught_by = "rules"
+says = "azurerm_role_assignment.temp: hands out power, and nobody has reviewed this block"
+
+[[mutation]]
+breaks = "new resource: somebody inside tier 0 without asking"
+file = "rogue.tf"
+replace = '''
+resource "azuread_privileged_access_group_assignment_schedule" "temp" {
+  group_id             = azuread_group_without_members.tier["tier0"].object_id
+  principal_id         = tolist(var.admins.tier1)[0]
+  assignment_type      = "member"
+  permanent_assignment = true
+}
+'''
+caught_by = "rules"
+says = "azuread_privileged_access_group_assignment_schedule.temp: new kind of resource"
+
+# --- Pipelines ---
+
+[[mutation]]
+breaks = "the portal's pipeline reaches the whole subscription"
+file = "pipelines.tf"
+find = '"Contributor"               = azurerm_resource_group.this["portal"].id'
+replace = '"Contributor"               = local.subscription'
+caught_by = "test"
+says = "A pipeline reaches further"
+
+[[mutation]]
+breaks = "the portal's pipeline can give out roles"
+file = "pipelines.tf"
+find = '"Contributor"               ='
+replace = '"Owner"                     ='
+caught_by = "test"
+says = "The pipelines' roles in Azure changed"
+
+[[mutation]]
+breaks = "the portal's pipeline signs in as the security one"
+file = "pipelines.tf"
+find = "application_id = azuread_application.pipeline[each.key].id"
+replace = "application_id = azuread_application.pipeline[\"security\"].id"
+caught_by = "test"
+says = "An identity got what belongs to another"
+
+[[mutation]]
+breaks = "any job on the main branch can deploy, with no approval"
+file = "pipelines.tf"
+find = ":environment:${each.key}:ref"
+replace = ":ref"
+caught_by = "rules"
+says = "is not one environment and the main branch"
+
+[[mutation]]
+breaks = "a job on any branch can say it is the security pipeline"
+file = "pipelines.tf"
+find = ":environment:${each.key}:ref:refs/heads/main"
+replace = ":environment:${each.key}"
+caught_by = "rules"
+says = "is not one environment and the main branch"
+
+[[mutation]]
+breaks = "somebody who takes over the repository's old name can deploy"
+file = "pipelines.tf"
+find = "repo:${var.github.owner}@${var.github.owner_id}/${var.github.repo}@${var.github.repo_id}"
+replace = "repo:${var.github.owner}/${var.github.repo}"
+caught_by = "test"
+says = "named by its permanent IDs"
+
+[[mutation]]
+breaks = "each pipeline reads the state of the others"
+file = "pipelines.tf"
+find = "azurerm_storage_container.state[each.key].id"
+replace = "azurerm_storage_account.state.id"
+caught_by = "test"
+says = "Each pipeline may only touch its own state"
+
+[[mutation]]
+breaks = "sending logs also lets you delete them"
+file = "pipelines.tf"
+find = "Microsoft.OperationalInsights/workspaces/sharedKeys/action"
+replace = "Microsoft.OperationalInsights/workspaces/*"
+caught_by = "rules"
+says = "custom role with Microsoft.OperationalInsights/workspaces/*"
+
+[[mutation]]
+breaks = "new resource: a pipeline that can make itself Global Administrator"
+file = "rogue.tf"
+replace = '''
+resource "azuread_app_role_assignment" "temp" {
+  app_role_id         = "9e3f62cf-ca93-4989-b6ce-bf83c28f9fe8" # RoleManagement.ReadWrite.Directory
+  principal_object_id = azuread_service_principal.pipeline["portal"].object_id
+  resource_object_id  = data.azuread_service_principal.graph.object_id
+}
+'''
+caught_by = "rules"
+says = "azuread_app_role_assignment.temp: permission in Microsoft Graph that nobody has reviewed"
+
+[[mutation]]
+breaks = "new resource: a password for a pipeline"
+file = "rogue.tf"
+replace = '''
+resource "azuread_application_password" "temp" {
+  application_id = azuread_application.pipeline["portal"].id
+}
+'''
+caught_by = "rules"
+says = "azuread_application_password.temp: new kind of resource"
+
+# --- The portal's sign-in ---
+
+[[mutation]]
+breaks = "anybody in the company opens the portal"
+file = "portal-identity.tf"
+find = "app_role_assignment_required = true"
+replace = "app_role_assignment_required = false"
+caught_by = "test"
+says = "Being in the company is not enough"
+
+[[mutation]]
+breaks = "any company in the world can sign in"
+file = "portal-identity.tf"
+find = 'sign_in_audience = "AzureADMyOrg"'
+replace = 'sign_in_audience = "AzureADMultipleOrgs"'
+caught_by = "rules"
+says = "sign_in_audience is 'AzureADMultipleOrgs'"
+
+[[mutation]]
+breaks = "the wrong ID in the portal's credential: it deploys and nobody can sign in"
+file = "portal-identity.tf"
+find = "subject        = azurerm_user_assigned_identity.portal.principal_id"
+replace = "subject        = azurerm_user_assigned_identity.portal.client_id"
+caught_by = "test"
+says = "The subject is the identity's principal ID"
+
+[[mutation]]
+breaks = "the portal reads every vault in the subscription"
+file = "portal-identity.tf"
+find = 'scope                = azurerm_resource_group.this["portal"].id'
+replace = "scope                = local.subscription"
+caught_by = "test"
+says = "The portal's identity may only read"
+
+[[mutation]]
+breaks = "the portal signs in as the security pipeline"
+file = "portal-identity.tf"
+find = "application_id = azuread_application.portal.id"
+replace = "application_id = azuread_application.pipeline[\"security\"].id"
+caught_by = "test"
+says = "An identity got what belongs to another"
+
+[[mutation]]
+breaks = "nobody can sign in: the company never gave its consent"
+file = "portal-identity.tf"
+find = 'claim_values                         = ["openid", "profile", "email"]'
+replace = 'claim_values                         = ["openid"]'
+caught_by = "test"
+says = "Without the company's consent nobody can sign in"
+
+[[mutation]]
+breaks = "the portal reads the whole directory in the name of whoever signs in"
+file = "portal-identity.tf"
+find = 'claim_values                         = ["openid", "profile", "email"]'
+replace = 'claim_values                         = ["openid", "profile", "email", "Directory.Read.All"]'
+caught_by = "rules"
+says = "asks for more than who is signing in: Directory.Read.All"
+
+# --- State, logs and guardrails ---
+
+[[mutation]]
+breaks = "the state opens with a key"
+file = "main.tf"
+find = "shared_access_key_enabled         = false"
+replace = "shared_access_key_enabled         = true"
+caught_by = "rules"
+says = "azurerm_storage_account.state: shared_access_key_enabled is True"
+
+[[mutation]]
+breaks = "Terraform's default for anonymous access, which is yes"
+file = "main.tf"
+find = "  allow_nested_items_to_be_public   = false\n"
+replace = ""
+caught_by = "rules"
+says = "azurerm_storage_account.state: allow_nested_items_to_be_public is None"
+
+[[mutation]]
+breaks = "nobody records who signs in"
+file = "logs.tf"
+find = '"ServicePrincipalSignInLogs", "SignInLogs"'
+replace = '"ServicePrincipalSignInLogs"'
+caught_by = "test"
+says = "Whoever investigates needs these three logs"
+
+[[mutation]]
+breaks = "nobody records who reads the state"
+file = "logs.tf"
+find = 'toset(["StorageDelete", "StorageRead", "StorageWrite"])'
+replace = 'toset(["StorageDelete", "StorageWrite"])'
+caught_by = "test"
+says = "there is no trace"
+
+[[mutation]]
+breaks = "nobody hears that the logs were cut"
+file = "logs.tf"
+find = "  enabled             = true\n"
+replace = "  enabled             = false\n"
+caught_by = "rules"
+says = "enabled is False"
+
+[[mutation]]
+breaks = "a pipeline switches a detection off and nobody hears"
+file = "logs.tf"
+find = '"Microsoft.SecurityInsights/alertRules/write"'
+replace = '"Microsoft.SecurityInsights/alertRules/read"'
+caught_by = "test"
+says = "even by a pipeline"
+
+[[mutation]]
+breaks = "the detections fire and no email goes out"
+file = "logs.tf"
+find = 'query     = "SecurityAlert"'
+replace = 'query     = "SecurityIncident"'
+caught_by = "test"
+says = "A detection nobody hears about"
+
+[[mutation]]
+breaks = "the alarm goes off and sends no email"
+file = "logs.tf"
+find = "  action {\n    action_groups = [azurerm_monitor_action_group.security.id]\n  }\n"
+replace = ""
+caught_by = "rules"
+says = "goes off and tells nobody"
+
+[[mutation]]
+breaks = "the alerts stop watching who can approve"
+file = "outputs.tf"
+find = "[azuread_group.approvers.object_id, azuread_group.admin_accounts.object_id]"
+replace = "[azuread_group.admin_accounts.object_id]"
+caught_by = "test"
+says = "The alerts would stop watching"
+
+[[mutation]]
+breaks = "Entra ID's logs stop and nothing notices the silence"
+file = "logs.tf"
+find = "where Events == 0"
+replace = "where Events > 0"
+caught_by = "test"
+says = "the silence is the only sign"
+
+[[mutation]]
+breaks = "a budget that starts in a month that is over"
+file = "logs.tf"
+find = '''formatdate("YYYY-MM-01'T'00:00:00Z", plantimestamp())'''
+replace = '"2026-01-01T00:00:00Z"'
+caught_by = "test"
+says = "Azure refuses a budget"
+
+[[mutation]]
+breaks = "a month of logs, when intruders stay for longer"
+file = "logs.tf"
+find = "retention_in_days   = 90"
+replace = "retention_in_days   = 30"
+caught_by = "rules"
+says = "less than 90 days"
+
+[[mutation]]
+breaks = "guardrails block from the first day"
+file = "guardrails.tf"
+find = "enforce = contains(var.enforced_guardrails, each.key)"
+replace = "enforce = true"
+caught_by = "test"
+says = "starts by reporting"
+
+[[mutation]]
+breaks = "enforcing a guardrail that cannot block, and believing it does"
+file = "variables.tf"
+find = 'try(g.parameters.effect, "Deny") == "Deny"'
+replace = "true"
+caught_by = "test"
+says = "Missing expected failure"
+
+[[mutation]]
+breaks = "a guardrail that is enforced and blocks nothing"
+file = "guardrails.tf"
+find = "definition = \"b2982f36-99f2-4db5-8eff-283140c09693\"\n      parameters = { effect = \"Deny\" }"
+replace = "definition = \"b2982f36-99f2-4db5-8eff-283140c09693\"\n      parameters = { effect = \"Audit\" }"
+caught_by = "test"
+says = "can be enforced and still block nothing"
+
+[[mutation]]
+breaks = "what is assigned is not what the table says"
+file = "guardrails.tf"
+find = "policyDefinitions/${each.value.definition}"
+replace = "policyDefinitions/00000000-0000-0000-0000-000000000000"
+caught_by = "policies"
+says = "not 00000000-0000-0000-0000-000000000000"
+
+[[mutation]]
+breaks = "an exemption for ever"
+file = "guardrails.tf"
+find = '''  expires_on           = "2027-12-31T00:00:00Z"
+'''
+replace = ""
+caught_by = "rules"
+says = "with no end date"
+
+[[mutation]]
+breaks = "another policy's ID"
+file = "guardrails.tf"
+find = "8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54"
+replace = "404c3081-a854-4457-ae30-26a93ef643f9"
+caught_by = "policies"
+says = "storage-no-keys: the ID is 8c6a50c6"
+
+[[mutation]]
+breaks = "a value the policy does not have"
+file = "guardrails.tf"
+find = 'effect           = "AuditIfNotExists"'
+replace = 'effect           = "Deny"'
+caught_by = "policies"
+says = "vault-logs: effect cannot be 'Deny'"
+
+# --- Settings that are easy to get wrong and hard to see ---
+
+[[mutation]]
+breaks = "a role given by hand needs no reason and no MFA"
+file = "admins.tf"
+find = '''
+    require_justification              = true
+    require_multifactor_authentication = true
+  }
+
+  notification_rules'''
+replace = '''
+  }
+
+  notification_rules'''
+caught_by = "rules"
+says = "active_assignment_rules.require_justification is"
+
+[[mutation]]
+breaks = "nobody is told when somebody becomes an administrator"
+file = "admins.tf"
+find = "additional_recipients = [var.security_email]"
+replace = "additional_recipients = []"
+caught_by = "rules"
+says = "admin_notifications.additional_recipients is"
+
+[[mutation]]
+breaks = "a pipeline accepts tokens made for something else"
+file = "pipelines.tf"
+find = 'audiences      = ["api://AzureADTokenExchange"]'
+replace = 'audiences      = ["https://github.com/example"]'
+caught_by = "rules"
+says = "audiences is ['https://github.com/example']"
+
+[[mutation]]
+breaks = "whoever signs in to the portal is sent to another site"
+file = "portal-identity.tf"
+find = "https://${local.portal_name}.azurewebsites.net/.auth/login/aad/callback"
+replace = "https://example.org/callback"
+caught_by = "rules"
+says = "sends whoever signs in to https://example.org/callback"
+
+[[mutation]]
+breaks = "the alerts go to somebody else's mailbox"
+file = "logs.tf"
+find = "    email_address = var.security_email"
+replace = '    email_address = "nobody@example.org"'
+caught_by = "rules"
+says = "email_receiver.email_address is"
+
+[[mutation]]
+breaks = "the Azure logs are the ones of another subscription"
+file = "logs.tf"
+find = "target_resource_id         = local.subscription"
+replace = 'target_resource_id         = "/subscriptions/00000000-0000-0000-0000-000000000009"'
+caught_by = "rules"
+says = "reads the logs of something that is not in this plan"
+
+[[mutation]]
+breaks = "the Terraform state keeps no old versions"
+file = "main.tf"
+find = '''
+  blob_properties {
+    versioning_enabled = true
+    delete_retention_policy {
+      days = 30
+    }
+    container_delete_retention_policy {
+      days = 30
+    }
+  }
+'''
+replace = ""
+caught_by = "rules"
+says = "blob_properties.versioning_enabled is None"
+
+[[mutation]]
+breaks = "the logs stop when they reach a daily limit"
+file = "logs.tf"
+find = "  local_authentication_enabled = false"
+replace = '''
+  daily_quota_gb = 0.1
+  local_authentication_enabled = false'''
+caught_by = "rules"
+says = "daily_quota_gb is 0.1"
+
+[[mutation]]
+breaks = "the guardrails allow one more region"
+file = "guardrails.tf"
+find = "regions = [var.location]"
+replace = 'regions = [var.location, "eastus"]'
+caught_by = "rules"
+says = "lets resources live in"
+
+[[mutation]]
+breaks = "the guardrails are on another subscription"
+file = "guardrails.tf"
+find = "subscription_id      = local.subscription"
+replace = 'subscription_id      = "/subscriptions/00000000-0000-0000-0000-000000000009"'
+caught_by = "rules"
+says = "subscription_id is"

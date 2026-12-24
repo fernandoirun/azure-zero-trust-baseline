@@ -1,0 +1,31 @@
+{
+  "name": "Emergency account used",
+  "what_to_do": "Somebody used, or tried to use, an emergency account. Before anything else, call the people who can open the safe.",
+  "severity": "High",
+  "tactics": [
+    "InitialAccess"
+  ],
+  "techniques": [
+    "T1078"
+  ],
+  "attack": [
+    "T1078.004"
+  ],
+  "entities": [
+    {
+      "type": "Account",
+      "identifier": "AadUserId",
+      "column": "UserId"
+    },
+    {
+      "type": "IP",
+      "identifier": "Address",
+      "column": "IPAddress"
+    }
+  ],
+  "sabotage": {
+    "idea": "Look only at successful sign-ins",
+    "find": "UserId in~ (EmergencyAccounts)",
+    "replace": "UserId in~ (EmergencyAccounts) and ResultType == \"0\""
+  }
+}

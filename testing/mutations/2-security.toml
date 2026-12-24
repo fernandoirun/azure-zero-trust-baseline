@@ -1,0 +1,281 @@
+# --- Conditional Access ---
+
+[[mutation]]
+breaks = "the policies forget the emergency accounts"
+file = "conditional-access.tf"
+find = "      excluded_groups = [local.emergency.object_id] # out of every policy; CA06 also leaves guests out, below\n"
+replace = ""
+caught_by = "test"
+says = "A policy forgot the emergency accounts"
+
+[[mutation]]
+breaks = "somebody leaves their own account out"
+file = "conditional-access.tf"
+find = "      excluded_groups = [local.emergency.object_id]"
+replace = "      excluded_users  = [\"00000000-0000-0000-0000-0000000000ff\"]\n      excluded_groups = [local.emergency.object_id]"
+caught_by = "rules"
+says = "conditions.users.excluded_users is ['00000000-0000-0000-0000-0000000000ff']"
+
+[[mutation]]
+breaks = "an application left out of MFA"
+file = "conditional-access.tf"
+find = "      included_user_actions = try(each.value.what.actions, null)"
+replace = "      included_user_actions = try(each.value.what.actions, null)\n      excluded_applications = each.key == \"CA02\" ? [\"00000002-0000-0ff1-ce00-000000000000\"] : null"
+caught_by = "test"
+says = "covers fewer people or fewer applications"
+
+[[mutation]]
+breaks = "the strict rule for administrators only looks at Office"
+file = "conditional-access.tf"
+find = "roles = values(local.privileged_roles) }\n      what     = { apps = [\"All\"] }"
+replace = "roles = values(local.privileged_roles) }\n      what     = { apps = [\"Office365\"] }"
+caught_by = "test"
+says = "covers fewer people or fewer applications"
+
+[[mutation]]
+breaks = "a rule decides who is in the emergency group"
+file = "conditional-access.tf"
+find = "(length(local.emergency.dynamic_membership) == 0 && !local.emergency.onpremises_sync_enabled)"
+replace = "!local.emergency.onpremises_sync_enabled"
+caught_by = "test"
+says = "Missing expected failure"
+
+[[mutation]]
+breaks = "whoever controls the office server controls the emergency accounts"
+file = "conditional-access.tf"
+find = "u.account_enabled && !u.onpremises_sync_enabled &&"
+replace = "u.account_enabled &&"
+caught_by = "test"
+says = "Missing expected failure"
+
+[[mutation]]
+breaks = "a new deployment switches MFA on for everybody"
+file = "variables.tf"
+find = 'CA02 = "report_only"'
+replace = 'CA02 = "everyone"'
+caught_by = "test"
+says = "must not switch anything on"
+
+[[mutation]]
+breaks = "administrators sign in with a code that can be phished"
+file = "conditional-access.tf"
+find = "strength = local.strength.phishing_resistant\n      hours"
+replace = "strength = local.strength.mfa\n      hours"
+caught_by = "test"
+says = "need MFA that cannot be phished"
+
+[[mutation]]
+breaks = "administrators' accounts are only strict once they have the role"
+file = "conditional-access.tf"
+find = "groups = [var.foundation.admin_accounts_group_id]"
+replace = "groups = []"
+caught_by = "test"
+says = "covers the admin accounts as well as the roles"
+
+[[mutation]]
+breaks = "device codes are asked for MFA instead of blocked"
+file = "conditional-access.tf"
+find = 'flows    = ["authenticationTransfer", "deviceCodeFlow"]'
+replace = 'flows    = ["authenticationTransfer"]'
+caught_by = "test"
+says = "The two blocks have to block what they say"
+
+[[mutation]]
+breaks = "an administrator's session is remembered"
+file = "conditional-access.tf"
+find = 'persistent_browser_mode  = "never"'
+replace = 'persistent_browser_mode  = "always"'
+caught_by = "test"
+says = "An administrator's session lasts four hours"
+
+[[mutation]]
+breaks = "the pilot reaches everybody"
+file = "conditional-access.tf"
+find = "pilot = { users = [],"
+replace = "pilot = { users = [\"All\"],"
+caught_by = "test"
+says = "A pilot is on for the pilot group"
+
+[[mutation]]
+breaks = "'everyone' only reports, and nobody notices"
+file = "conditional-access.tf"
+find = 'everyone    = "enabled"'
+replace = 'everyone    = "enabledForReportingButNotEnforced"'
+caught_by = "test"
+says = "'everyone' has to mean everyone"
+
+[[mutation]]
+breaks = "CA06 is rehearsed in a mode that does not rehearse it"
+file = "variables.tf"
+find = 'lookup(var.rollout, "CA06", "off") != "report_only"'
+replace = "length(var.rollout) > 0"
+caught_by = "test"
+says = "Missing expected failure"
+
+[[mutation]]
+breaks = "one emergency account is enough"
+file = "conditional-access.tf"
+find = "length(local.emergency.members) >= 2"
+replace = "length(local.emergency.members) >= 1"
+caught_by = "test"
+says = "Missing expected failure"
+
+[[mutation]]
+breaks = "anybody who manages groups can skip every policy"
+file = "conditional-access.tf"
+find = "|| local.emergency.assignable_to_role"
+replace = "|| local.emergency.object_id != null"
+caught_by = "test"
+says = "Missing expected failure"
+
+[[mutation]]
+breaks = "disabled emergency accounts are accepted"
+file = "conditional-access.tf"
+find = "u.account_enabled && "
+replace = ""
+caught_by = "test"
+says = "Missing expected failure"
+
+[[mutation]]
+breaks = "without emergency accounts, nothing can be switched off either"
+file = "conditional-access.tf"
+find = 'var.rollout[each.key] == "off" || length(local.emergency.members) >= 2'
+replace = "length(local.emergency.members) >= 2"
+caught_by = "test"
+says = "The emergency group needs at least two accounts"
+
+[[mutation]]
+breaks = "new resource: a policy of its own, with no exclusion"
+file = "rogue.tf"
+replace = '''
+resource "azuread_conditional_access_policy" "temp" {
+  display_name = "temp"
+  state        = "enabled"
+  conditions {
+    client_app_types = ["all"]
+    applications { included_applications = ["All"] }
+    users { included_users = ["All"] }
+  }
+  grant_controls {
+    operator          = "OR"
+    built_in_controls = ["block"]
+  }
+}
+'''
+caught_by = "rules"
+says = "azuread_conditional_access_policy.temp: conditions.users.excluded_groups is None"
+
+[[mutation]]
+breaks = "new resource: a trusted place"
+file = "rogue.tf"
+replace = '''
+resource "azuread_named_location" "temp" {
+  display_name = "office"
+  ip {
+    ip_ranges = ["203.0.113.0/24"]
+    trusted   = true
+  }
+}
+'''
+caught_by = "rules"
+says = "azuread_named_location.temp: new kind of resource"
+
+# --- Detections ---
+
+[[mutation]]
+breaks = "the detections are deployed switched off"
+file = "detections.tf"
+find = "  enabled                    = true\n"
+replace = "  enabled                    = false\n"
+caught_by = "rules"
+says = "enabled is False"
+
+[[mutation]]
+breaks = "the alerts do not open an incident"
+file = "detections.tf"
+find = "create_incident_enabled = true"
+replace = "create_incident_enabled = false"
+caught_by = "rules"
+says = "incident.create_incident_enabled is False"
+
+[[mutation]]
+breaks = "some detections never leave the folder"
+file = "detections.tf"
+find = 'fileset(local.folder, "*/rule.json")'
+replace = 'fileset(local.folder, "c*/rule.json")'
+caught_by = "test"
+says = "Every detection in the folder is deployed"
+
+[[mutation]]
+breaks = "it looks every hour at the last five minutes"
+file = "detections.tf"
+find = 'query_frequency = "PT5M"'
+replace = 'query_frequency = "PT1H"'
+caught_by = "test"
+says = "The query and the timetable have to agree"
+
+[[mutation]]
+breaks = "the pipelines' ID from the other log: every deployment looks like an attack"
+file = "detections.tf"
+find = "p.client_id"
+replace = "p.object_id"
+caught_by = "test"
+says = "every deployment would look like an attack"
+
+[[mutation]]
+breaks = "nobody watches the group that skips every rule"
+file = "detections.tf"
+find = "concat(var.foundation.privileged_group_ids, [var.emergency_group_id])"
+replace = "var.foundation.privileged_group_ids"
+caught_by = "test"
+says = "has to be watched too"
+
+[[mutation]]
+breaks = "a detection keeps quiet for a day after the first alert"
+file = "detections.tf"
+find = "  query_frequency = \"PT5M\"\n"
+replace = "  query_frequency      = \"PT5M\"\n  suppression_enabled  = true\n  suppression_duration = \"PT24H\"\n"
+caught_by = "rules"
+says = "suppression_enabled is True"
+
+# --- Settings that are easy to get wrong and hard to see ---
+
+[[mutation]]
+breaks = "a rule asks for a kind of MFA that does not exist"
+file = "conditional-access.tf"
+find = "authenticationStrengthPolicies/00000000-0000-0000-0000-000000000002"
+replace = "authenticationStrengthPolicies/00000000-0000-0000-0000-000000000001"
+caught_by = "rules"
+says = "neither blocks nor asks for MFA"
+
+[[mutation]]
+breaks = "a known laptop is enough, without MFA"
+file = "conditional-access.tf"
+find = 'built_in_controls                 = each.value.strength == null ? ["block"] : null'
+replace = 'built_in_controls                 = each.value.strength == null ? ["block"] : ["compliantDevice"]'
+caught_by = "rules"
+says = "neither blocks nor asks for MFA"
+
+[[mutation]]
+breaks = "the rule for administrators leaves out the biggest one"
+file = "conditional-access.tf"
+find = '"62e90394-69f5-4237-9190-012177145e10"'
+replace = '"88d8e3e3-8f55-4a1e-953a-9b9898b8876b"'
+caught_by = "rules"
+says = "leaves out the biggest one"
+
+[[mutation]]
+breaks = "reporting is really off"
+file = "conditional-access.tf"
+find = 'report_only = "enabledForReportingButNotEnforced"'
+replace = 'report_only = "disabled"'
+caught_by = "rules"
+says = "is off, when it could be reporting"
+
+[[mutation]]
+breaks = "the alerts look at another workspace"
+file = "detections.tf"
+find = "log_analytics_workspace_id = var.foundation.workspace_id"
+replace = 'log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-other/providers/Microsoft.OperationalInsights/workspaces/other"'
+caught_by = "rules"
+says = "log_analytics_workspace_id is"

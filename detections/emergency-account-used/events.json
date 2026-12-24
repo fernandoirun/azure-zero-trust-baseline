@@ -1,0 +1,81 @@
+{
+  "table": "SigninLogs",
+  "events": [
+    {
+      "why": "Somebody tries the emergency account with a wrong password",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:11:40Z",
+        "UserId": "11111111-0000-4000-8000-000000000001",
+        "UserPrincipalName": "emergency-1@contoso.onmicrosoft.com",
+        "ResultType": "50126",
+        "ResultDescription": "Error validating credentials due to invalid username or password.",
+        "IPAddress": "198.51.100.23",
+        "Location": "NL",
+        "AppDisplayName": "Azure Portal",
+        "ResourceDisplayName": "Windows Azure Service Management API",
+        "ClientAppUsed": "Browser",
+        "AuthenticationProtocol": "none",
+        "ConditionalAccessStatus": "notApplied",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "why": "The emergency account signs in at two in the morning",
+      "alert": "High",
+      "event": {
+        "TimeGenerated": "2026-12-24T02:13:07Z",
+        "UserId": "11111111-0000-4000-8000-000000000001",
+        "UserPrincipalName": "emergency-1@contoso.onmicrosoft.com",
+        "ResultType": "0",
+        "ResultDescription": "",
+        "IPAddress": "198.51.100.23",
+        "Location": "NL",
+        "AppDisplayName": "Azure Portal",
+        "ResourceDisplayName": "Windows Azure Service Management API",
+        "ClientAppUsed": "Browser",
+        "AuthenticationProtocol": "none",
+        "ConditionalAccessStatus": "success",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000002"
+      }
+    },
+    {
+      "why": "An administrator mistypes a password",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T08:01:30Z",
+        "UserId": "22222222-0000-4000-8000-000000000001",
+        "UserPrincipalName": "ana.ruiz@lumenelectrical.example",
+        "ResultType": "50126",
+        "ResultDescription": "Error validating credentials due to invalid username or password.",
+        "IPAddress": "203.0.113.10",
+        "Location": "ES",
+        "AppDisplayName": "Azure Portal",
+        "ResourceDisplayName": "Windows Azure Service Management API",
+        "ClientAppUsed": "Browser",
+        "AuthenticationProtocol": "none",
+        "ConditionalAccessStatus": "notApplied",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000003"
+      }
+    },
+    {
+      "why": "The same administrator gets in",
+      "alert": null,
+      "event": {
+        "TimeGenerated": "2026-12-24T08:02:11Z",
+        "UserId": "22222222-0000-4000-8000-000000000001",
+        "UserPrincipalName": "ana.ruiz@lumenelectrical.example",
+        "ResultType": "0",
+        "ResultDescription": "",
+        "IPAddress": "203.0.113.10",
+        "Location": "ES",
+        "AppDisplayName": "Azure Portal",
+        "ResourceDisplayName": "Windows Azure Service Management API",
+        "ClientAppUsed": "Browser",
+        "AuthenticationProtocol": "none",
+        "ConditionalAccessStatus": "success",
+        "CorrelationId": "aaaaaaaa-0000-4000-8000-000000000004"
+      }
+    }
+  ]
+}

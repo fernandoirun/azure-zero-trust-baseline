@@ -1,0 +1,9 @@
+// "Go to this page and type this code" is how sessions get stolen, so the flow is blocked for everybody.
+// A token means the block has a hole. A blocked attempt (53003) means somebody typed a code they were sent.
+SigninLogs
+| where ingestion_time() > ago(5m)
+| where AuthenticationProtocol =~ "deviceCode"
+| where ResultType in ("0", "53003")
+| extend What = iff(ResultType == "0", "a session was handed over", "blocked by Conditional Access")
+| extend AlertSeverity = iff(ResultType == "0", "High", "Medium")
+| project TimeGenerated, AlertSeverity, What, UserPrincipalName, UserId, IPAddress, Location, AppDisplayName, ResourceDisplayName, CorrelationId

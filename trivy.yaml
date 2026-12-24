@@ -1,0 +1,4 @@
+# `trivy config .` reads this file, so it says the same here and in CI.
+severity: [LOW, MEDIUM, HIGH, CRITICAL]
+exit-code: 1
+ignorefile: .trivyignore.yaml

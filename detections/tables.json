@@ -1,0 +1,38 @@
+{
+  "SigninLogs": {
+    "TimeGenerated": "datetime",
+    "UserId": "string",
+    "UserPrincipalName": "string",
+    "ResultType": "string",
+    "ResultDescription": "string",
+    "IPAddress": "string",
+    "Location": "string",
+    "AppDisplayName": "string",
+    "ResourceDisplayName": "string",
+    "ClientAppUsed": "string",
+    "AuthenticationProtocol": "string",
+    "ConditionalAccessStatus": "string",
+    "CorrelationId": "string"
+  },
+  "AuditLogs": {
+    "TimeGenerated": "datetime",
+    "OperationName": "string",
+    "Category": "string",
+    "LoggedByService": "string",
+    "Result": "string",
+    "InitiatedBy": "dynamic",
+    "TargetResources": "dynamic",
+    "CorrelationId": "string"
+  },
+  "AzureActivity": {
+    "TimeGenerated": "datetime",
+    "OperationNameValue": "string",
+    "ActivityStatusValue": "string",
+    "CategoryValue": "string",
+    "Caller": "string",
+    "CallerIpAddress": "string",
+    "Claims_d": "dynamic",
+    "_ResourceId": "string",
+    "CorrelationId": "string"
+  }
+}

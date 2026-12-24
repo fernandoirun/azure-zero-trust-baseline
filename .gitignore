@@ -1,0 +1,18 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Real values. The examples end in .example
+*.tfvars
+
+# The certificate of the application that sets up 1-foundation
+*.crt
+*.key
+*.pfx
+
+# The first run of 1-foundation keeps its state here for a while
+backend_override.tf
+
+__pycache__/
+.trivy/
