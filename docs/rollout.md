@@ -2,9 +2,9 @@
 
 # How to roll it out without locking everybody out
 
-The dangerous part of this project is not the attacker. It is switching on a sign-in rule on a Monday and finding out that nobody can get in to switch it off. It happens: in March 2026 a company [locked out every administrator](https://learn.microsoft.com/en-us/answers/questions/5810621/locked-out-due-conditional-access-policy) that way, and it took about two weeks to get back in.
+The dangerous part of this project is switching on a sign-in rule and finding out that nobody can get in to switch it off. In March 2026 a company [locked out every administrator](https://learn.microsoft.com/en-us/answers/questions/5810621/locked-out-due-conditional-access-policy) that way, and it took about two weeks to get back in.
 
-So the order matters more than the code. Nothing here has been applied to a real tenant: this is the plan, not a diary.
+So the order of the steps matters. Nothing here has been applied to a real tenant, so it is only a plan.
 
 These are the six sign-in rules, with the names used below:
 
@@ -61,7 +61,7 @@ In Entra ID, register an application, upload `setup.crt` and give it these **app
 - `RoleManagement.ReadWrite.Directory`
 - `RoleManagementPolicy.ReadWrite.AzureADGroup`
 
-While it exists, that application can make anybody an administrator. It lives for as long as this section takes.
+While it exists, that application can make anybody an administrator. You delete it at the end of this section.
 
 **Apply it.** The account that will keep the state does not exist yet, so the first run keeps it on your computer:
 
@@ -74,7 +74,7 @@ terraform apply
 
 Run `terraform apply` again until it says `No changes`. Entra ID sometimes [keeps its own PIM rules](https://github.com/hashicorp/terraform-provider-azuread/issues/1517) on a group it has just created, and then Terraform stops and says so.
 
-**Move the state.** Being Owner does not let you read or write it: only tier 0 can. With your tier 0 account, ask for the role in PIM and have the other administrator approve it. Then sign in again and give it up to ten minutes. If this does not work, better to find out today. The copy on your computer is only deleted once the new one can be read.
+**Move the state.** Being Owner does not let you read or write it: only tier 0 can. With your tier 0 account, ask for the role in PIM and have the other administrator approve it. Then sign in again and give it up to ten minutes. The copy on your computer is only deleted once the new one can be read.
 
 ```bash
 az login
@@ -84,7 +84,7 @@ terraform init -migrate-state -backend-config="storage_account_name=THE NAME IN 
   && rm terraform.tfstate terraform.tfstate.backup
 ```
 
-**Close the door behind you.**
+**Clean up at the end.**
 
 1. Delete the application, and then delete it again from *Deleted applications*: until then it can be restored for 30 days. Delete the three `setup` files too.
 2. Take your permanent Global Administrator and Owner roles away. From now on only the two emergency accounts are Global Administrators for good, and everybody else asks PIM.
@@ -97,7 +97,7 @@ for g in sg-tier0 sg-tier1 sg-tier2 sg-tier0-approvers sg-admin-accounts; do
 done
 ```
 
-Every later change to this layer needs a new application like that one. It is a nuisance, and it means that nobody changes who has power on their own and in a hurry.
+Every later change to this layer needs a new application like that one. It is a nuisance, but it stops anybody from changing who has power on their own and in a hurry.
 
 `terraform output for_security` and `terraform output for_portal` are what the other two layers ask for.
 
@@ -112,7 +112,7 @@ gh api -X PUT repos/OWNER/REPO/actions/oidc/customization/sub -F use_default=fal
   -f 'include_claim_keys[]=repo' -f 'include_claim_keys[]=context' -f 'include_claim_keys[]=ref'
 ```
 
-Until you do, no token matches and nothing deploys, which is the right way to fail. A repository created before 15 July 2026 also has to [switch on the permanent IDs](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims).
+Until you do, no token matches and nothing deploys. A repository created before 15 July 2026 also has to [switch on the permanent IDs](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims).
 
 On a private repository, required reviewers need GitHub Enterprise. With the Team plan you can still protect `main` with a mandatory review. With the free plan you cannot, and then whoever can push to `main` can deploy: leave out the command above, so that no token matches. You can then run `3-portal` by hand. `2-security` does not work with `az login`, because the Azure CLI [cannot write Conditional Access either](https://github.com/Azure/azure-cli/issues/33062): it needs an application with a certificate, like the one in section 2, with the permissions and roles of the `security` pipeline.
 
@@ -136,7 +136,7 @@ The order that hurts least:
 
 Also look at the policies Microsoft creates in your tenant. They switch themselves on after a warning, and Terraform does not see them: exclude the emergency group there too.
 
-**The way back.** Set the policy to `off` and deploy. Policies for people do not affect the pipeline, so that door stays open. If there is no time, sign in with an emergency account, switch the policy off in the portal, and then set it to `off` here as well, or the next deployment will switch it on again.
+**The way back.** Set the policy to `off` and deploy. Policies for people do not affect the pipeline, so it can still deploy the change. If there is no time, sign in with an emergency account, switch the policy off in the portal, and then set it to `off` here as well, or the next deployment will switch it on again.
 
 ## 5. The guardrails, one at a time
 

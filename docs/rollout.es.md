@@ -2,9 +2,9 @@
 
 # Cómo desplegarlo sin dejar a todo el mundo fuera
 
-Lo peligroso de este proyecto no es el atacante. Es encender una regla de acceso un lunes y descubrir que nadie puede entrar a apagarla. Pasa: en marzo de 2026 una empresa [dejó fuera a todos sus administradores](https://learn.microsoft.com/en-us/answers/questions/5810621/locked-out-due-conditional-access-policy) así, y tardó unas dos semanas en volver a entrar.
+Lo peligroso de este proyecto es encender una regla de acceso y descubrir que nadie puede entrar a apagarla. En marzo de 2026 una empresa [dejó fuera a todos sus administradores](https://learn.microsoft.com/en-us/answers/questions/5810621/locked-out-due-conditional-access-policy) así, y tardó unas dos semanas en volver a entrar.
 
-Por eso el orden importa más que el código. Nada de esto se ha aplicado en un tenant real: es el plan, no un diario.
+Por eso importa el orden de los pasos. Nada de esto se ha aplicado en un tenant real, así que es solo un plan.
 
 Estas son las seis reglas de acceso, con los nombres que se usan abajo:
 
@@ -61,7 +61,7 @@ En Entra ID, registra una aplicación, sube `setup.crt` y dale estos permisos de
 - `RoleManagement.ReadWrite.Directory`
 - `RoleManagementPolicy.ReadWrite.AzureADGroup`
 
-Mientras exista, esa aplicación puede hacer administrador a cualquiera. Vive lo que se tarda en acabar este apartado.
+Mientras exista, esa aplicación puede hacer administrador a cualquiera. La borras al final de este apartado.
 
 **Aplícala.** La cuenta que guardará el estado todavía no existe, así que la primera vez se queda en tu ordenador:
 
@@ -74,7 +74,7 @@ terraform apply
 
 Repite `terraform apply` hasta que diga `No changes`. Entra ID a veces [se queda con sus propias reglas de PIM](https://github.com/hashicorp/terraform-provider-azuread/issues/1517) en un grupo recién creado; entonces Terraform se para y lo dice.
 
-**Mueve el estado.** Ser propietario no te deja leerlo ni escribirlo: solo puede el nivel 0. Con tu cuenta de nivel 0, pide el rol en PIM y que lo apruebe el otro administrador. Después vuelve a entrar y dale hasta diez minutos. Si esto no funciona, mejor saberlo hoy. La copia de tu ordenador solo se borra cuando la nueva ya se puede leer.
+**Mueve el estado.** Ser propietario no te deja leerlo ni escribirlo: solo puede el nivel 0. Con tu cuenta de nivel 0, pide el rol en PIM y que lo apruebe el otro administrador. Después vuelve a entrar y dale hasta diez minutos. La copia de tu ordenador solo se borra cuando la nueva ya se puede leer.
 
 ```bash
 az login
@@ -84,7 +84,7 @@ terraform init -migrate-state -backend-config="storage_account_name=EL NOMBRE QU
   && rm terraform.tfstate terraform.tfstate.backup
 ```
 
-**Cierra la puerta al salir.**
+**Limpia al terminar.**
 
 1. Borra la aplicación y bórrala otra vez en *Aplicaciones eliminadas*: hasta entonces se puede recuperar durante 30 días. Borra también los tres archivos `setup`.
 2. Quítate los roles permanentes de Global Administrator y de propietario. Desde ahora solo las dos cuentas de emergencia son Global Administrator para siempre, y los demás se lo piden a PIM.
@@ -97,7 +97,7 @@ for g in sg-tier0 sg-tier1 sg-tier2 sg-tier0-approvers sg-admin-accounts; do
 done
 ```
 
-Cada cambio posterior en esta capa necesita otra aplicación como esa. Es una molestia, y a cambio nadie cambia quién manda por su cuenta y con prisas.
+Cada cambio posterior en esta capa necesita otra aplicación como esa. Es una molestia, pero evita que alguien cambie quién manda por su cuenta y con prisas.
 
 `terraform output for_security` y `terraform output for_portal` dan lo que piden las otras dos capas.
 
@@ -112,7 +112,7 @@ gh api -X PUT repos/OWNER/REPO/actions/oidc/customization/sub -F use_default=fal
   -f 'include_claim_keys[]=repo' -f 'include_claim_keys[]=context' -f 'include_claim_keys[]=ref'
 ```
 
-Hasta que lo hagas, ningún token coincide y no se despliega nada, que es la forma correcta de fallar. Un repositorio creado antes del 15 de julio de 2026 tiene que [activar además los identificadores permanentes](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims).
+Hasta que lo hagas, ningún token coincide y no se despliega nada. Un repositorio creado antes del 15 de julio de 2026 tiene que [activar además los identificadores permanentes](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims).
 
 En un repositorio privado, los revisores obligatorios necesitan GitHub Enterprise. Con el plan Team puedes al menos proteger `main` con una revisión obligatoria. Con el plan gratuito no, y entonces quien puede subir código a `main` puede desplegar: no lances la orden de arriba, para que ningún token coincida. `3-portal` se puede aplicar entonces a mano. `2-security` no funciona con `az login`, porque la CLI de Azure [tampoco puede escribir el acceso condicional](https://github.com/Azure/azure-cli/issues/33062): necesita una aplicación con certificado, como la del apartado 2, con los permisos y los roles del pipeline `security`.
 
@@ -136,7 +136,7 @@ El orden que menos duele:
 
 Mira también las políticas que Microsoft crea en tu tenant. Se encienden solas después de un aviso y Terraform no las ve: excluye ahí también al grupo de emergencia.
 
-**La vuelta atrás.** Pon la política en `off` y despliega. Las políticas para personas no afectan al pipeline, así que esa puerta sigue abierta. Si no hay tiempo, entra con una cuenta de emergencia, apaga la política en el portal y ponla después en `off` también aquí, o el siguiente despliegue la volverá a encender.
+**La vuelta atrás.** Pon la política en `off` y despliega. Las políticas para personas no afectan al pipeline, así que puede desplegar el cambio igual. Si no hay tiempo, entra con una cuenta de emergencia, apaga la política en el portal y ponla después en `off` también aquí, o el siguiente despliegue la volverá a encender.
 
 ## 5. Las reglas de Azure Policy, una a una
 
