@@ -2,47 +2,32 @@
 
 # How to roll it out without locking everybody out
 
-The dangerous part of this project is switching on a sign-in rule and finding out that nobody can get in to switch it off. In March 2026 a company [locked out every administrator](https://learn.microsoft.com/en-us/answers/questions/5810621/locked-out-due-conditional-access-policy) that way, and it took about two weeks to get back in.
+In March 2026 a company [locked out all its administrators](https://learn.microsoft.com/en-us/answers/questions/5810621/locked-out-due-conditional-access-policy) with a sign-in rule and needed about two weeks to get back in. This is the order I'd follow to avoid that. I haven't run it on a real tenant.
 
-So the order of the steps matters. Nothing here has been applied to a real tenant, so it is only a plan.
+Tier 0 is whoever controls everybody's identity or the whole subscription.
 
-These are the six sign-in rules, with the names used below:
+## 1. Before any Terraform
 
-| Rule | What it does |
-|---|---|
-| CA01 | Blocks old protocols, which cannot ask for MFA |
-| CA02 | MFA for everybody, everywhere |
-| CA03 | Administrators: MFA that a fake page cannot steal, and again every 4 hours |
-| CA04 | Managing Azure: that same MFA, whoever you are |
-| CA05 | Blocks signing in with a code from another device |
-| CA06 | Registering a new MFA method needs MFA |
+1. **Passkeys and Temporary Access Pass.** Switch them on in Entra ID yourself, the code doesn't. Without the second one, new employees can't register once CA06 is on.
+2. **Two emergency accounts.** Cloud-only, on `*.onmicrosoft.com`, with Global Administrator permanently active. Each one has its own FIDO2 key, kept in a different place and of a kind administrators don't use every day. Their IDs are `emergency_account_ids`.
+3. **Their group.** Role-assignable, which can only be chosen when you create it. Those two accounts and nobody else. Its ID is `emergency_group_id`.
+4. **Sign in with both** and check that they're Global Administrators. Repeat it every 90 days.
+5. **A separate account for each administrator**, with a passkey or Windows Hello already registered. CA03 and CA04 only accept phishing-resistant MFA, and a Temporary Access Pass isn't.
+6. **Two more groups**: who can open the portal, and the few people who try each rule first.
 
-Tier 0 is whoever can control everybody's identity or the whole subscription.
-
-## 1. By hand, before any Terraform
-
-1. **Switch on passkeys and Temporary Access Pass** in Entra ID's authentication methods. This code does not do it, and without the second one CA06 leaves new employees unable to register.
-2. **Two emergency accounts.** Cloud-only, on the `*.onmicrosoft.com` domain, with Global Administrator permanently active. Each one signs in with its own FIDO2 key, kept in a different place, and not of the kind the administrators use every day. Their IDs are `emergency_account_ids`.
-3. **Their group.** Role-assignable, which can only be chosen when creating it. Put both accounts in and nobody else. Its ID is `emergency_group_id`.
-4. **Sign in with both**, and check that both are Global Administrators. An emergency account nobody has tried may not work. Repeat it every 90 days.
-5. **A separate account for each administrator**, with a passkey or Windows Hello already registered. A Temporary Access Pass is not enough for CA03 and CA04.
-6. **Two more groups**: whoever may open the portal, and the handful of people who will try each rule first.
-
-Terraform reads the emergency group and refuses to switch on a policy if there are fewer than two accounts, if one is disabled or if the group could be changed by a lesser administrator. It does not check whether they are Global Administrators or whether the key works. That is what step 4 is for.
+Terraform won't switch a rule on if there are fewer than two emergency accounts, if one is disabled or if a lesser administrator could change the group. It doesn't check their role or their keys. That's step 4.
 
 ## 2. The foundation
 
-One person applies this layer from their computer, with somebody else reading the plan next to them. They need to be Global Administrator and Owner of the subscription, and to be on the tier 0 list.
+One person applies this with somebody else reading the plan. They have to be Global Administrator, Owner of the subscription and on the tier 0 list.
 
-**The Azure half** uses their own `az login`. For the log export of Entra ID, being Global Administrator should be enough: the provider asks for one more role only when an application signs in. If Azure answers `AuthorizationFailed` on `microsoft.aadiam`, give yourself that role, and expect to need it again for every later change:
+The Azure half uses `az login`. If you get `AuthorizationFailed` on `microsoft.aadiam`, [elevate your access](https://learn.microsoft.com/en-us/azure/role-based-access-control/elevate-access-global-admin) and give yourself this role. Remove both when you finish.
 
 ```bash
 az role assignment create --role Contributor --scope /providers/Microsoft.aadiam --assignee <your account>
 ```
 
-To be able to give it you have to [elevate your access](https://learn.microsoft.com/en-us/azure/role-based-access-control/elevate-access-global-admin). Take both away as soon as you finish: from then on, that is one of the things the alerts watch.
-
-**The Entra ID half** needs an application of its own, because the Azure CLI [is not allowed to manage PIM for Groups](https://github.com/Azure/azure-cli/issues/22775), whoever signs in. Make it a certificate that lasts a week:
+The Entra ID half needs its own application, because the Azure CLI [can't manage PIM for Groups](https://github.com/Azure/azure-cli/issues/22775):
 
 ```bash
 cd 1-foundation
@@ -50,7 +35,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 7 -subj "/CN=setup-foundation" -
 openssl pkcs12 -export -inkey setup.key -in setup.crt -out setup.pfx -passout pass:
 ```
 
-In Entra ID, register an application, upload `setup.crt` and give it these **application** permissions of Microsoft Graph, with admin consent:
+Register it, upload `setup.crt` and give it these **application** permissions of Microsoft Graph, with admin consent:
 
 - `Application.ReadWrite.All`
 - `AppRoleAssignment.ReadWrite.All`
@@ -61,9 +46,7 @@ In Entra ID, register an application, upload `setup.crt` and give it these **app
 - `RoleManagement.ReadWrite.Directory`
 - `RoleManagementPolicy.ReadWrite.AzureADGroup`
 
-While it exists, that application can make anybody an administrator. You delete it at the end of this section.
-
-**Apply it.** The account that will keep the state does not exist yet, so the first run keeps it on your computer:
+The first run keeps the state on your computer:
 
 ```bash
 cp terraform.tfvars.example terraform.tfvars   # and fill it in
@@ -72,9 +55,9 @@ terraform init
 terraform apply
 ```
 
-Run `terraform apply` again until it says `No changes`. Entra ID sometimes [keeps its own PIM rules](https://github.com/hashicorp/terraform-provider-azuread/issues/1517) on a group it has just created, and then Terraform stops and says so.
+Repeat `terraform apply` until it says `No changes`. Entra ID sometimes [keeps its own PIM rules](https://github.com/hashicorp/terraform-provider-azuread/issues/1517) on a new group.
 
-**Move the state.** Being Owner does not let you read or write it: only tier 0 can. With your tier 0 account, ask for the role in PIM and have the other administrator approve it. Then sign in again and give it up to ten minutes. The copy on your computer is only deleted once the new one can be read.
+Now move the state. Ask for the role in PIM, have the other administrator approve it, sign in again and wait up to ten minutes.
 
 ```bash
 az login
@@ -84,11 +67,11 @@ terraform init -migrate-state -backend-config="storage_account_name=THE NAME IN 
   && rm terraform.tfstate terraform.tfstate.backup
 ```
 
-**Clean up at the end.**
+And clean up:
 
-1. Delete the application, and then delete it again from *Deleted applications*: until then it can be restored for 30 days. Delete the three `setup` files too.
-2. Take your permanent Global Administrator and Owner roles away. From now on only the two emergency accounts are Global Administrators for good, and everybody else asks PIM.
-3. Check who owns the administrator groups, because an owner can put people in. It has to print the two emergency accounts and nobody else:
+1. Delete the application, which can make anybody an administrator, and delete it again from *Deleted applications*. Delete the three `setup` files.
+2. Remove your permanent Global Administrator and Owner roles.
+3. Check who owns the administrator groups, because an owner can put people in. This has to print the two emergency accounts and nobody else:
 
 ```bash
 for g in sg-tier0 sg-tier1 sg-tier2 sg-tier0-approvers sg-admin-accounts; do
@@ -97,53 +80,49 @@ for g in sg-tier0 sg-tier1 sg-tier2 sg-tier0-approvers sg-admin-accounts; do
 done
 ```
 
-Every later change to this layer needs a new application like that one. It is a nuisance, but it stops anybody from changing who has power on their own and in a hurry.
+You need another application like that one for every later change. It's a nuisance.
 
-`terraform output for_security` and `terraform output for_portal` are what the other two layers ask for.
+## 3. GitHub
 
-## 3. The two GitHub environments
+Create two environments, `security` and `portal`. In both: only from `main`, required reviewers, no self-review, and **administrators can't skip the rules**, which GitHub allows unless you say no.
 
-Create `security` and `portal` in the repository settings. In each one: only from the `main` branch, with required reviewers, without self-review, and **without letting administrators skip the rules**, which GitHub allows unless you say no.
-
-Then ask GitHub to write the branch in the token too. By default it only writes the environment, and a job on any branch can say it is in one:
+A job on any branch can say it's in an environment. This puts the branch in the token too, and nothing deploys until you run it:
 
 ```bash
 gh api -X PUT repos/OWNER/REPO/actions/oidc/customization/sub -F use_default=false \
   -f 'include_claim_keys[]=repo' -f 'include_claim_keys[]=context' -f 'include_claim_keys[]=ref'
 ```
 
-Until you do, no token matches and nothing deploys. A repository created before 15 July 2026 also has to [switch on the permanent IDs](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims).
+Repositories from before 15 July 2026 also have to [switch on the permanent IDs](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims).
 
-On a private repository, required reviewers need GitHub Enterprise. With the Team plan you can still protect `main` with a mandatory review. With the free plan you cannot, and then whoever can push to `main` can deploy: leave out the command above, so that no token matches. You can then run `3-portal` by hand. `2-security` does not work with `az login`, because the Azure CLI [cannot write Conditional Access either](https://github.com/Azure/azure-cli/issues/33062): it needs an application with a certificate, like the one in section 2, with the permissions and roles of the `security` pipeline.
+On a private repository, required reviewers need GitHub Enterprise. With Team, at least require a review on `main`. With the free plan don't run that command, because whoever can push to `main` could deploy. Apply `3-portal` by hand, and `2-security` with an application like the one in section 2, because `az login` can't write Conditional Access. Whoever administers the repository is tier 0 too.
 
-Whoever administers the repository can change all this. Count them as tier 0.
+The deployment workflow isn't here, you have to write it. The values for each layer come from `terraform output for_security` and `for_portal`. The first deployment of `2-security` leaves the six alerts on, five rules in `report_only` and CA06 `off`.
 
-This repository does not include the deployment workflow, because it has never deployed anything. Write it before you go on, with one job for each environment. The first deployment of `2-security` needs the values of `for_security`. It leaves the six alerts on, five rules in `report_only` and CA06 `off`.
+## 4. The sign-in rules, one phase at a time
 
-## 4. The sign-in rules, phase by phase
+One pull request per step. The code lets you jump phases.
 
-Each policy goes through `off`, `report_only`, `pilot` and `everyone`, with a pull request for each step. The code does not force you to: it lets you choose any phase, and this order is up to you.
-
-1. **`report_only`, at least a week.** Entra ID writes down what would have happened. In the two rules that block, CA01 and CA05, look for `Report-only: Failure`. In the ones that ask for MFA, look for `Report-only: User action required`. Ask who those people are.
-2. **`pilot`.** A few people, including one administrator and somebody who is not technical. A week without calls, except CA01 and CA02.
+1. **`report_only`, at least a week.** Look for `Report-only: Failure` in CA01 and CA05, and `Report-only: User action required` in the ones that ask for MFA. Ask who those people are.
+2. **`pilot`, a week without calls.** A few people, one of them an administrator and another one not technical.
 3. **`everyone`.** Tell them the day before.
 
-The order that hurts least:
+**CA01 (old protocols) and CA02 (MFA for everybody) go first, on the same day.** Entra ID doesn't let you enable a policy with *security defaults* on, and you switch them off just before the pilot. That pilot lasts hours, because until CA02 reaches everyone, whoever is outside it has no MFA.
 
-- **CA01 and CA02 on the same day.** Entra ID does not let you enable a policy while Microsoft's *security defaults* are on, so switch them off just before the pilot. Keep that pilot to hours, not a week: until CA02 reaches everyone, whoever is outside it has no MFA.
-- **CA05**, then **CA06**. CA06 has no rehearsal, because Entra ID does not evaluate that kind of policy in report-only mode. It goes from `off` straight to `pilot`.
-- **CA03 and CA04 last**, once every administrator has signed in with a passkey. If an outside supplier manages your Azure, CA04 leaves them out until you trust the MFA of their company.
+Then **CA05** (device codes), and then **CA06** (registering MFA), straight from `off` to `pilot` because it has no report-only.
 
-Also look at the policies Microsoft creates in your tenant. They switch themselves on after a warning, and Terraform does not see them: exclude the emergency group there too.
+**CA03 (administrators) and CA04 (managing Azure) go last**, once every administrator has signed in with a passkey. If a supplier manages your Azure, CA04 leaves them out until you trust their company's MFA.
 
-**The way back.** Set the policy to `off` and deploy. Policies for people do not affect the pipeline, so it can still deploy the change. If there is no time, sign in with an emergency account, switch the policy off in the portal, and then set it to `off` here as well, or the next deployment will switch it on again.
+Microsoft also creates policies in your tenant, and after a warning they switch themselves on. Terraform doesn't see them. Exclude the emergency group there too.
 
-## 5. The guardrails, one at a time
+**To go back**, set the policy to `off` and deploy. It doesn't affect the pipeline. If there's no time, sign in with an emergency account, switch it off in the portal and then set it to `off` here too, or the next deployment will switch it on again.
 
-They are Azure Policy rules, and they start by reporting. After a day, look at what Azure says does not comply. When one of them has been clean for a week, add its name to `enforced_guardrails`. From then on Azure refuses whatever breaks it, whoever asks. The one called `vault-logs` can only report.
+## 5. The guardrails
+
+They start by only reporting. When one has been clean for a week, add its name to `enforced_guardrails` and Azure will refuse whatever breaks it. `vault-logs` can only report.
 
 ## 6. The portal
 
-Deploy `3-portal` with the values of `for_portal`. Before letting people in, open the portal in a private window: it has to ask who you are. Then try with an ordinary account from the group: it has to let you in. And with one that is not in the group: it has to say no. Do not try with a Global Administrator, because Entra ID lets them in anyway.
+Deploy `3-portal` and open it in a private window before letting people in. It has to ask who you are, let in an account from the group and refuse one that isn't. Don't try with a Global Administrator, Entra ID lets them in anyway.
 
-The first deployment creates the web app a moment before it locks its door. There is nothing in it yet. Publishing an application is not solved here: the publishing site refuses everybody, and somebody will have to open it to one address for a moment. Do it afterwards, never in the same step.
+Publish the application in a later step. The publishing site refuses everybody, and you'll have to open it to one address for a moment. The first deployment creates the web app a moment before it locks its door.
